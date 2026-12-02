@@ -213,7 +213,8 @@ agent-dashboard/
 │   └── stop-slop/                writing rules
 ├── extensions/                   Chrome extensions
 │   ├── agent-monitor/            session popup
-│   └── njw-analytic-blocker/     GTA - Blocker
+│   ├── njw-analytic-blocker/     GTA - Blocker
+│   └── pr-review/                PR review helper
 ├── docs/                         screenshots
 ├── prompts/                      copy-paste prompts for guided setup
 ├── .claude-plugin/               marketplace manifest
@@ -340,6 +341,7 @@ Mods are Claude Code plugins listed in [`.claude-plugin/marketplace.json`](.clau
 | [Agent - Nepali voice (`nepali-voice`)](mods/nepali-voice/README.md) | `/ne` records and transcribes Nepali locally (sox + whisper.cpp); Nepali and Roman Nepali prompts get an English-meaning context so the agent acts on the English; learns phrases into a glossary | marketplace, or `claude --plugin-dir ./mods/nepali-voice` |
 | `extensions/njw-analytic-blocker` | Chrome extension (GTA - Blocker): blocks analytics and ad requests, strips click ids, hides tracking cookies on the sites you set | Load unpacked |
 | `extensions/agent-monitor` | Chrome toolbar popup listing agent sessions by repo and worktree | Load unpacked |
+| `extensions/pr-review` | Chrome extension (PR Review Helper): collapses test files on GitHub PRs and sends a review-only prompt to a Claude session | Load unpacked |
 
 - Mods read `AGENT_MONITOR_URL` (default `http://localhost:5818`).
 - Factory commands: `/factory-show`, `/factory-report <lead session>`, `/factory-stop`.

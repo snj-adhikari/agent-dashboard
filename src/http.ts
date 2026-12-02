@@ -43,11 +43,17 @@ export function isTrustedRequest(req: IncomingMessage, port: number): boolean {
   if (!tailnet && !isLoopbackHost(host, port)) return false
   if (req.method !== 'POST') return true
   const origin = req.headers.origin
-  if (origin && origin !== `${tailnet ? 'https' : 'http'}://${host}`) return false
+  if (origin && origin !== `${tailnet ? 'https' : 'http'}://${host}` && !isExtensionCall(req, origin)) return false
   const type = req.headers['content-type'] || ''
   if (type.startsWith('application/json')) return true
-  return type.startsWith('application/octet-stream') && isUploadPath(req.url) && /^Bearer\s+\S+$/i.test(String(req.headers.authorization || ''))
+  return type.startsWith('application/octet-stream') && isUploadPath(req.url) && hasBearer(req)
 }
+
+const hasBearer = (req: IncomingMessage): boolean => /^Bearer\s+\S+$/i.test(String(req.headers.authorization || ''))
+
+/** A page cannot forge a chrome-extension Origin, and the route still checks the bearer token itself. */
+const isExtensionCall = (req: IncomingMessage, origin: string): boolean =>
+  /^chrome-extension:\/\/[a-p]{32}$/.test(origin) && (req.url || '').split('?')[0] === '/api/v1/pr-review' && hasBearer(req)
 
 /** Raw uploads skip the JSON rule only here; the Bearer header still forces a preflight a foreign page can't pass. */
 const isUploadPath = (url: string | undefined): boolean => (url || '').split('?')[0] === '/api/v1/cuckoo/upload'

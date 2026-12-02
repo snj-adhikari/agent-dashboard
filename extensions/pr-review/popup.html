@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>PR Review Helper</title>
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de; --accent: #5b4fe0; --field: #f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --border: #30363d; --accent: #8b7dff; --field: #161b22; }
+  }
+  body { width: 340px; margin: 0; padding: 14px; box-sizing: border-box; background: var(--bg); color: var(--fg); font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  h1 { margin: 0 0 10px; font-size: 15px; }
+  section { margin-bottom: 12px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row label { margin: 0; font-weight: 400; }
+  textarea, input[type=password] { width: 100%; box-sizing: border-box; padding: 6px; background: var(--field); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  textarea { height: 120px; resize: vertical; }
+  button { padding: 4px 10px; background: var(--field); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font: inherit; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .muted { color: var(--muted); }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .head label { margin: 0; }
+  #status.bad { color: #cf222e; }
+  #status.good { color: #1a7f37; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+  <h1>PR Review Helper</h1>
+  <section class="row">
+    <input type="checkbox" id="enabled">
+    <label for="enabled">Collapse test files</label>
+  </section>
+  <section class="row">
+    <input type="checkbox" id="tickViewed">
+    <label for="tickViewed">Also tick Viewed</label>
+  </section>
+  <section>
+    <div class="head">
+      <label for="patterns">Test file patterns (one per line)</label>
+      <button type="button" id="reset">Reset to defaults</button>
+    </div>
+    <textarea id="patterns" spellcheck="false"></textarea>
+  </section>
+  <section>
+    <label for="token">agent-monitor token</label>
+    <input type="password" id="token" autocomplete="off" placeholder="Output of cat ~/.config/agent-monitor/token">
+    <div id="status" class="muted" role="status">Checking agent-monitor...</div>
+  </section>
+  <section>
+    <label>This PR</label>
+    <div class="row">
+      <span id="pr" class="muted">Not on a pull request</span>
+      <button type="button" id="forget" disabled>Forget this PR</button>
+    </div>
+  </section>
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

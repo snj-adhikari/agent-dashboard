@@ -15,6 +15,7 @@ import { handleHerdrFocus, handleHerdrPrompt, handleHerdrRead } from './routes/h
 import { handleHistory } from './routes/history'
 import { handleLearning, handleLearningRefresh } from './routes/learning'
 import { handleDemerits } from './routes/demerits'
+import { handlePrReview } from './routes/prReview'
 import { handleVaultTree, handleVaultGraph, handleVaultFile } from './routes/vault'
 import { handleHookEnabled, handleHookInterval, handleHookSession, handleHookStatus, handleInbox, handleInboxList, handleJiraStart, handleRunQueued } from './routes/hookStatus'
 import { handlePluginDownload, handlePluginImport } from './routes/plugin'
@@ -91,6 +92,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/learning') return handleLearning(res, url.searchParams.get('gran') || 'day')
   if (url.pathname === '/api/learning/refresh' && req.method === 'POST') return handleLearningRefresh(res)
   if (url.pathname === '/api/v1/demerits' && (req.method === 'GET' || req.method === 'POST')) return handleDemerits(req, res)
+  if (url.pathname === '/api/v1/pr-review' && (req.method === 'GET' || req.method === 'POST')) return handlePrReview(req, res)
   if (url.pathname === '/api/vault/tree') return handleVaultTree(res)
   if (url.pathname === '/api/vault/graph') return handleVaultGraph(res)
   if (url.pathname === '/api/vault/file') return handleVaultFile(res, url.searchParams.get('path') || '')
