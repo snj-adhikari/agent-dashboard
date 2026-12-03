@@ -313,6 +313,17 @@
       if (pr) reply({ pr: `${pr.owner}/${pr.repo}#${pr.number}` })
       return false
     }
+    if (msg && msg.type === 'reviewPR') {
+      const pr = parsePrPath(location.pathname)
+      if (!pr) {
+        reply({ ok: false, code: 'no-pr', error: 'Not on a pull request' })
+        return false
+      }
+      files = collect()
+      const c = context()
+      send({ type: 'review', target: msg.target, prompt: buildPrompt(c), repo: c.repo }).then(reply)
+      return true
+    }
     if (msg && msg.type === 'forget') {
       if (curKey) store('local', 'remove', curKey)
       st = { expanded: [], showTests: false }

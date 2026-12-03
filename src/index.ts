@@ -16,6 +16,7 @@ import { handleHistory } from './routes/history'
 import { handleLearning, handleLearningRefresh } from './routes/learning'
 import { handleDemerits } from './routes/demerits'
 import { handlePrReview } from './routes/prReview'
+import { handleAgentReviewerUpdate, writeInstalledToken } from './routes/agentReviewer'
 import { handleVaultTree, handleVaultGraph, handleVaultFile } from './routes/vault'
 import { handleHookEnabled, handleHookInterval, handleHookSession, handleHookStatus, handleInbox, handleInboxList, handleJiraStart, handleRunQueued } from './routes/hookStatus'
 import { handlePluginDownload, handlePluginImport } from './routes/plugin'
@@ -92,6 +93,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/learning') return handleLearning(res, url.searchParams.get('gran') || 'day')
   if (url.pathname === '/api/learning/refresh' && req.method === 'POST') return handleLearningRefresh(res)
   if (url.pathname === '/api/v1/demerits' && (req.method === 'GET' || req.method === 'POST')) return handleDemerits(req, res)
+  if (url.pathname === '/api/v1/pr-review/update' && req.method === 'POST') return handleAgentReviewerUpdate(req, res)
   if (url.pathname === '/api/v1/pr-review' && (req.method === 'GET' || req.method === 'POST')) return handlePrReview(req, res)
   if (url.pathname === '/api/vault/tree') return handleVaultTree(res)
   if (url.pathname === '/api/vault/graph') return handleVaultGraph(res)
@@ -155,6 +157,7 @@ async function initSettings(): Promise<void> {
 
 server.listen(PORT, '127.0.0.1', async () => {
   console.log(`agent-monitor listening on http://localhost:${PORT}`)
+  writeInstalledToken()
   startHistoryLogging()
   await initSettings()
   startLearningSnapshots()

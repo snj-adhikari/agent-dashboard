@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "PR Review Helper",
-  "version": "0.1.0",
-  "description": "Collapses test files on GitHub pull requests and hands a review-only prompt to Claude.",
+  "name": "Agent Reviewer 007",
+  "short_name": "Agent Reviewer",
+  "version": "0.2.0",
+  "description": "A secret-agent PR reviewer: collapses test files on GitHub pull requests and hands a review-only prompt to Claude.",
   "author": "Snj - nightwalker",
   "permissions": ["storage", "clipboardWrite"],
   "host_permissions": ["https://github.com/*", "http://localhost:5818/*"],
@@ -13,7 +14,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "PR Review Helper",
+    "default_title": "Agent Reviewer 007",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

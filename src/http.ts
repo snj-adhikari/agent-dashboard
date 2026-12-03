@@ -52,8 +52,10 @@ export function isTrustedRequest(req: IncomingMessage, port: number): boolean {
 const hasBearer = (req: IncomingMessage): boolean => /^Bearer\s+\S+$/i.test(String(req.headers.authorization || ''))
 
 /** A page cannot forge a chrome-extension Origin, and the route still checks the bearer token itself. */
-const isExtensionCall = (req: IncomingMessage, origin: string): boolean =>
-  /^chrome-extension:\/\/[a-p]{32}$/.test(origin) && (req.url || '').split('?')[0] === '/api/v1/pr-review' && hasBearer(req)
+const isExtensionCall = (req: IncomingMessage, origin: string): boolean => {
+  const url = (req.url || '').split('?')[0]
+  return /^chrome-extension:\/\/[a-p]{32}$/.test(origin) && (url === '/api/v1/pr-review' || url === '/api/v1/pr-review/update') && hasBearer(req)
+}
 
 /** Raw uploads skip the JSON rule only here; the Bearer header still forces a preflight a foreign page can't pass. */
 const isUploadPath = (url: string | undefined): boolean => (url || '').split('?')[0] === '/api/v1/cuckoo/upload'

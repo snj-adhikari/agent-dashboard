@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5257c4"/>
+      <stop offset="1" stop-color="#282c54"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#bg)"/>
+
+  <g id="spy" fill="#090b12">
+    <path d="M6 118c0-24 16-38 34-38s34 14 34 38z"/>
+    <circle cx="40" cy="52" r="20"/>
+    <ellipse cx="40" cy="33" rx="37" ry="9"/>
+    <path d="M22 33c0-13 7-21 18-21s18 8 18 21z"/>
+  </g>
+
+  <g id="glass">
+    <circle cx="86" cy="76" r="28" fill="#0d1117"/>
+    <rect x="70" y="60" width="26" height="8" rx="3" fill="#f85149"/>
+    <rect x="70" y="73" width="34" height="8" rx="3" fill="#3fb950"/>
+    <rect x="70" y="86" width="20" height="8" rx="3" fill="#3fb950"/>
+    <circle cx="86" cy="76" r="28" fill="none" stroke="#eef1fa" stroke-width="8"/>
+    <line x1="106" y1="96" x2="120" y2="110" stroke="#eef1fa" stroke-width="11" stroke-linecap="round"/>
+  </g>
+
+  <g id="badge">
+    <text x="40" y="120" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#eef1fa" letter-spacing="1">007</text>
+  </g>
+</svg>

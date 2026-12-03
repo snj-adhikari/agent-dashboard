@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>PR Review Helper</title>
+<title>Agent Reviewer 007</title>
 <style>
   :root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de; --accent: #5b4fe0; --field: #f6f8fa; }
   @media (prefers-color-scheme: dark) {
@@ -21,13 +21,19 @@
   .muted { color: var(--muted); }
   .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .head label { margin: 0; }
-  #status.bad { color: #cf222e; }
-  #status.good { color: #1a7f37; }
+  .foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .grow { flex: 1; }
+  .bad { color: #cf222e; }
+  .good { color: #1a7f37; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>
 </head>
 <body>
-  <h1>PR Review Helper</h1>
+  <h1>Agent Reviewer 007</h1>
+  <section>
+    <div id="status" class="muted" role="status">Checking agent-monitor…</div>
+    <div id="hint" class="muted" hidden>Start it with <code>npm run start</code> in agent-monitor.</div>
+  </section>
   <section class="row">
     <input type="checkbox" id="enabled">
     <label for="enabled">Collapse test files</label>
@@ -44,17 +50,28 @@
     <textarea id="patterns" spellcheck="false"></textarea>
   </section>
   <section>
-    <label for="token">agent-monitor token</label>
-    <input type="password" id="token" autocomplete="off" placeholder="Output of cat ~/.config/agent-monitor/token">
-    <div id="status" class="muted" role="status">Checking agent-monitor...</div>
-  </section>
-  <section>
     <label>This PR</label>
     <div class="row">
       <span id="pr" class="muted">Not on a pull request</span>
       <button type="button" id="forget" disabled>Forget this PR</button>
     </div>
+    <div class="row" id="reviewRow" hidden style="margin-top:8px">
+      <button type="button" id="review">Review this PR</button>
+      <button type="button" id="reviewMain" hidden>Main agent</button>
+      <button type="button" id="reviewNew" hidden>New session</button>
+    </div>
+    <div id="reviewStatus" class="muted" role="status"></div>
   </section>
+  <section id="tokenFallback" hidden>
+    <label for="token">agent-monitor token</label>
+    <input type="password" id="token" autocomplete="off" placeholder="Output of cat ~/.config/agent-monitor/token">
+    <div class="muted">token.json was not found in the install folder; paste the token to connect.</div>
+  </section>
+  <div class="foot">
+    <span class="grow muted">Version <span id="version">—</span></span>
+    <span id="updateStatus" class="muted"></span>
+    <button type="button" id="update">Update</button>
+  </div>
   <script src="lib.js"></script>
   <script src="popup.js"></script>
 </body>
