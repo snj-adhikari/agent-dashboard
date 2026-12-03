@@ -72,24 +72,23 @@ test('status line shows balance and week gains and losses', () => {
   expect(statusText(fold(events, [], NOW, 7), 'enigma')).toBe('Points: 512  Merit: +20  Demerit: -8')
 })
 
-test('prompt hook adds context and status, silent when clean', async () => {
-  let status: string | undefined
+test('prompt hook adds context, silent when clean, and draws no status band', async () => {
+  const statuses: (string | undefined)[] = []
   const run = async (lines: LedgerEvent[]) => {
     const $ = {
       clock: { now: async () => NOW },
       env: { get: async () => '/h' },
       session: { id: async () => 'enigma' },
-      ui: { status: (t: string | undefined) => { status = t } },
+      ui: { status: (t: string | undefined) => void statuses.push(t) },
       fs: { exists: async (p: string) => p.endsWith('ledger.jsonl'), read: async () => lines.map(l => JSON.stringify(l)).join('\n') },
     }
     return reminderPromptSubmit($ as never, { text: 'hi' }, e => e, {})
   }
   const clean = await run([])
   expect(clean.context).toBeUndefined()
-  expect(status).toBe('Points: 500  Merit: +0  Demerit: -0')
   const dirty = await run([ev(RULE, -1, HOUR)])
   expect(dirty.context[0]).toContain('Demerits: commit-without-ask 1x.')
-  expect(status).toBe('Points: 499  Merit: +0  Demerit: -1')
+  expect(statuses).toEqual([])
 })
 
 test('guideline is short and names merit and demerit', () => {

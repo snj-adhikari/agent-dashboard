@@ -43,7 +43,6 @@ export function statusText(folded: Folded, agent: string): string {
 
 async function publish($: Engine, folded: Folded, agent: string): Promise<void> {
   const text = statusText(folded, agent)
-  $.ui.status(text)
   const me = folded.agents.find(a => a.agent === agent)
   const dir = `${await stateDir($)}/status`
   const session = await $.session.id()
@@ -114,7 +113,7 @@ async function build($: Engine, cfg: PluginOptions): Promise<string> {
   const events = await read($, cfg)
   const registry = await readLines<RegistryRow>($, `${await stateDir($)}/${REGISTRY_FILE}`)
   const folded = fold(events, registry, now, windowDays)
-  await publish($, folded, agent).catch(() => $.ui.status(statusText(folded, agent)))
+  await publish($, folded, agent).catch(() => undefined)
   const strict = strictRules(events, agent, now, num(cfg.threshold, 3), windowDays)
   return reminderText(folded, events, agent, strict, now, windowDays)
 }

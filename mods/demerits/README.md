@@ -146,7 +146,7 @@ Run at every give and in a daily sweep. A giver who hands out merits with no mat
 
 ## Reminders, status line and guidelines
 
-- Status line: `Points: <balance>  Merit: +<week gains>  Demerit: -<week losses>`, e.g. `Points: 513  Merit: +18  Demerit: -5`. It refreshes right after every ledger event and at the end of each turn, and is also written to `<state dir>/status/<session id>.json` as `{text, balance, plus, minus, merit, demerit, agent}` (`merit` and `demerit` equal `plus` and `minus`).
+- Status line: the mod draws no status band of its own. It refreshes right after every ledger event and at the end of each turn, and writes `Points: <balance>  Merit: +<week gains>  Demerit: -<week losses>` (e.g. `Points: 513  Merit: +18  Demerit: -5`) to `<state dir>/status/<session id>.json` as `{text, balance, plus, minus, merit, demerit, agent}` (`merit` and `demerit` equal `plus` and `minus`).
 - Session start and each prompt: a short block such as `Your points: 512 (+12). Team pool: 4980 (-20). XP 12, level 0.`, the merit and demerit guideline, the demerit rules (top 5, with counts) and any strict rules with a hint. Silent when the agent has nothing in the window.
 - New spawns (startup and clear, plus Agent-tool subagents) get the merit and demerit guideline and a short block from `guidelines.md`: three demerit rules, two merit rules and the top three good-work quotes.
 

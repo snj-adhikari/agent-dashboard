@@ -175,9 +175,9 @@ test('non-human undo and super are refused and change nothing', async () => {
   expect(w.rows('refused.jsonl').length).toBe(2)
 })
 
-test('/demerit updates the status line and status file immediately', async () => {
+test('/demerit updates the status file immediately and draws no band', async () => {
   const w = world()
   await runCommand(w.$, {}, mem, typed('demerit', '3 committed without asking'))
-  expect(w.statuses.at(-1)).toBe('Points: 497  Merit: +0  Demerit: -3')
+  expect(w.statuses).toEqual([])
   expect(JSON.parse(w.files('/h/.claude/demerits-state/status/s1.json'))).toEqual({ text: 'Points: 497  Merit: +0  Demerit: -3', balance: 497, plus: 0, minus: 3, merit: 0, demerit: 3, agent: 's1' })
 })
