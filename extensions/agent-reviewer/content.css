@@ -32,14 +32,9 @@
 }
 
 .prx-icon {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   flex: none;
-  fill: none;
-  stroke: var(--fgColor-muted, #59636e);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .prx-btn {

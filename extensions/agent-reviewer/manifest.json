@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Agent Reviewer 007",
   "short_name": "Agent Reviewer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A secret-agent PR reviewer: collapses test files on GitHub pull requests and hands a review-only prompt to Claude.",
   "author": "Snj - nightwalker",
   "permissions": ["storage", "clipboardWrite"],
@@ -24,6 +24,7 @@
     }
   },
   "background": { "service_worker": "background.js" },
+  "web_accessible_resources": [{ "resources": ["icon.svg"], "matches": ["https://github.com/*"] }],
   "content_scripts": [
     {
       "matches": ["https://github.com/*"],

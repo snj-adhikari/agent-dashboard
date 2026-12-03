@@ -3,7 +3,6 @@
   const TOGGLE_SEL = '.file-info button.js-details-target, button[aria-label^="Collapse file"], button[aria-label^="Expand file"]'
   const VIEWED_SEL = 'input.js-reviewed-checkbox'
   const COMMENT_SEL = '.js-comment, .review-comment, .timeline-comment'
-  const SVG_NS = 'http://www.w3.org/2000/svg'
   const DEFAULTS = { enabled: true, patterns: DEFAULT_PATTERNS, tickViewed: false }
   const GRACE_MS = 3000
 
@@ -51,14 +50,11 @@
   }
 
   function icon() {
-    const svg = document.createElementNS(SVG_NS, 'svg')
-    const path = document.createElementNS(SVG_NS, 'path')
-    svg.setAttribute('viewBox', '0 0 16 16')
-    svg.setAttribute('class', 'prx-icon')
-    svg.setAttribute('aria-hidden', 'true')
-    path.setAttribute('d', 'M3.5 1.5h6l3 3v10h-9zM5.5 9l2 2 3-3.5')
-    svg.append(path)
-    return svg
+    const img = document.createElement('img')
+    img.src = chrome.runtime.getURL('icon.svg')
+    img.alt = ''
+    img.className = 'prx-icon'
+    return img
   }
 
   function toggleOf(el) {
