@@ -32,6 +32,14 @@ test('readConfig: honours valid keys, ignores bad types and bad JSON', () => {
   expect(readConfig('{nope').backfillDays).toBe(90)
 })
 
+test('readConfig: typos default on with measured rate, configurable off and fixed rate', () => {
+  expect(readConfig(null).typos).toEqual({ enabled: true, rate: null })
+  expect(readConfig('{"typos":{"enabled":false}}').typos).toEqual({ enabled: false, rate: null })
+  expect(readConfig('{"typos":{"rate":0.03}}').typos).toEqual({ enabled: true, rate: 0.03 })
+  expect(readConfig('{"typos":{"rate":-1}}').typos.rate).toBeNull()
+  expect(readConfig('{"typos":"x"}').typos).toEqual({ enabled: true, rate: null })
+})
+
 test('MORE_LIKE_YOU_VAULT is the folder itself and wins', async () => {
   const r = await resolveFolder(env({ MORE_LIKE_YOU_VAULT: '~/style', VAULT_PATH: '/v' }), '/h', none)
   expect(r).toEqual({ folder: '/h/style', vaultRoot: null })

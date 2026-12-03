@@ -6,6 +6,7 @@ import { feedbackEntry, rulesSection } from './feedback'
 import { label, queue, runEval, samples } from './ingest'
 import { MAX_DETECTOR_FILES, decide, detects, draftText, englishOnlyWrite, parseDetector, participantsOf, readLanguages, type Detected, type Languages } from './language'
 import { localLearn, modeOf, shouldSpawn, spawnRefresh } from './learn'
+import { injectTypos } from './typo'
 import { cleanPrompt, pastedSpans, redact, writeText } from './transcripts'
 
 const TOOL = 'more_like_you'
@@ -211,6 +212,17 @@ async function gate($: Engine, s: State, e: any, next: any, audience: Audience, 
   return { deny: [PRECEDENCE, rules, profile, note, reply].filter(Boolean).join('\n\n') }
 }
 
+async function typoEvent($: Engine, e: any, folder: string): Promise<any> {
+  const cfg = await configOf($, folder)
+  if (!cfg.typos.enabled) return e
+  const msg = typeof e.message === 'string' ? e.message : ''
+  if (!msg) return e
+  const profile = (await readJson($, `${folder}/typos.json`))?.profile
+  if (!profile) return e
+  const out = injectTypos(msg, profile, cfg.typos.rate !== null ? { rate: cfg.typos.rate } : {})
+  return out === msg ? e : { ...e, message: out }
+}
+
 async function observeResult($: Engine, s: State, e: any, r: any, folder: string): Promise<void> {
   s.identity ??= (await readJson($, `${folder}/cursor.json`))?.identity
   if (!s.identity || r.result === undefined) return
@@ -327,7 +339,12 @@ export const register: Register = (on) => {
     const target = audience ?? englishOnlyWrite(e.tool, e as unknown as Row)
     const lang = target ? await language($, s, e, folder, target).catch(() => failClosed($, e, folder, target)) : {}
     if (lang.deny) return { deny: lang.deny }
-    if (audience) return gate($, s, e, next, audience, folder, env.MORE_LIKE_YOU_CHILD === '1', lang.note)
+    const child = env.MORE_LIKE_YOU_CHILD === '1'
+    if (audience) {
+      const slack = (audience === 'slack-dm' || audience === 'slack-channel') && !child
+      const send = slack ? async (ev: any) => next(await typoEvent($, ev, folder).catch(() => ev)) : next
+      return gate($, s, e, send, audience, folder, child, lang.note)
+    }
     const r = await next(e)
     await observeResult($, s, e, r, folder).catch(() => {})
     return r

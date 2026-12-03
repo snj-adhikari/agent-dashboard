@@ -10,6 +10,7 @@ export interface Config {
   autoRefresh: 'local' | 'full'
   judgeLimit: number
   perspective: boolean
+  typos: { enabled: boolean; rate: number | null }
 }
 
 type Obj = Record<string, unknown>
@@ -31,6 +32,8 @@ export function readConfig(text: string | null): Config {
     if (v && typeof v === 'object' && !Array.isArray(v)) raw = v as Obj
   } catch {}
   const notesDir = typeof raw.notesDir === 'string' && raw.notesDir ? raw.notesDir : null
+  const t = raw.typos && typeof raw.typos === 'object' && !Array.isArray(raw.typos) ? (raw.typos as Obj) : {}
+  const typoRate = typeof t.rate === 'number' && Number.isFinite(t.rate) && t.rate >= 0 ? t.rate : null
   return {
     sources: bools(['slack', 'jira', 'confluence', 'github', 'transcripts', 'notes', 'prompts'], raw.sources),
     audiences: bools(['slack-dm', 'slack-channel', 'jira', 'confluence', 'github-pr'], raw.audiences),
@@ -41,6 +44,7 @@ export function readConfig(text: string | null): Config {
     autoRefresh: raw.autoRefresh === 'full' ? 'full' : 'local',
     judgeLimit: num(raw.judgeLimit, 300),
     perspective: raw.perspective !== false,
+    typos: { enabled: t.enabled !== false, rate: typoRate },
   }
 }
 

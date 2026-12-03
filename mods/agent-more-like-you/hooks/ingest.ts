@@ -8,6 +8,7 @@ import {
   type AiIndex, type Judged, type Marker, type Markers, type ParagraphResult,
 } from './score'
 import { agentWrites, aiOutputs, notesWrites, typedPrompts } from './transcripts'
+import { emptyTally, mergeTally, tallyTypos, toProfile, type TypoTally } from './typo'
 
 type Cursor = {
   version: number
@@ -283,6 +284,7 @@ export async function ingest($: Ctx, folder: string, home: string, vaultRoot: st
     .map((r) => ({ audience: r.audience!, text: r.text }))
   for (const f of feedback) if (f.after) sends.push({ audience: f.audience, text: f.after })
   await writeMarkers($, folder, withStructure(markers, learnStructure(sends, aiTexts)))
+  await writeTypos($, folder, human, full)
 
   const date = today()
   await appendJsonl($, `${folder}/raw/${date}-edits.jsonl`, pairs)
@@ -317,6 +319,13 @@ export async function ingest($: Ctx, folder: string, home: string, vaultRoot: st
 }
 
 const wordy = (t: string) => t.split(/\s+/).filter(Boolean).length >= 3
+
+async function writeTypos($: Ctx, folder: string, human: readonly string[], full: boolean): Promise<void> {
+  const fresh = tallyTypos(human)
+  const prior = full ? emptyTally() : ((JSON.parse((await readText($, `${folder}/typos.json`)) ?? 'null') as { tally?: TypoTally } | null)?.tally ?? emptyTally())
+  const tally = mergeTally(prior, fresh)
+  await $.fs.write(`${folder}/typos.json`, JSON.stringify({ tally, profile: toProfile(tally) }, null, 2) + '\n')
+}
 
 async function judgedMap($: Ctx, folder: string): Promise<Map<string, Judged>> {
   return new Map((await readJsonl<Judged>($, folder, /-judged\.jsonl$/)).map((j) => [j.pid, j]))

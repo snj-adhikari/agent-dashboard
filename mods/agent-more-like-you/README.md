@@ -23,7 +23,7 @@ Resolved once, first hit wins:
 
 Every successful hit is cached in `~/.claude/more-like-you/location.json`. If the dashboard lookup fails (down, timeout, non-OK) and no env var is set, the cached folder is reused. A lookup that succeeds without `vaultPath` ignores the cache.
 
-It holds `config.json`, `style-profile.md`, `phrasebook.md`, `rules.md`, `perspective.md`, `changelog.md`, `cursor.json`, `languages.json`, `languages/` and `raw/`.
+It holds `config.json`, `style-profile.md`, `phrasebook.md`, `rules.md`, `perspective.md`, `changelog.md`, `cursor.json`, `languages.json`, `typos.json`, `languages/` and `raw/`.
 
 ## config.json
 
@@ -40,6 +40,7 @@ Written by `/more-like-you learn` on first run. Missing keys use the default.
 | `autoRefresh` | `local` | `local` or `full` |
 | `judgeLimit` | `300` | max paragraphs judged per run |
 | `perspective` | `true` | inject a `perspective.md` excerpt once per session |
+| `typos` | `{ "enabled": true, "rate": null }` | `enabled: false` turns typo injection off; `rate` (0–1) overrides the measured rate, `null` uses it |
 
 ## Hooks
 
@@ -151,6 +152,17 @@ To capture a new tool-result shape automatically, add an extractor to `hooks/ext
 ## Privacy
 
 Everything stays in the local folder. Captured prompts pass through redaction first: key-prefixed tokens, JWTs, `Bearer` tokens, `key=value` secrets and long hex or base64 runs become `[redacted]`. Only text that passes the classifier as yours feeds the profile; others' text is reference only. Your CLAUDE.md, rules files and hooks, then the stop-slop bans, then your explicit instructions outrank the profile, including any formatting rules (layout, bullets, line breaks, length).
+
+## Typos
+
+Slack drafts carry your own typos so they read like you typed them.
+
+- Learn: the `session.start` local learn reads your typed prompts (user-typed text only, never pasted or agent text), compares each word against a known-word list (common English plus your own frequent words) and the corrected form you use elsewhere, and records to `typos.json` (local only, never published): the overall typo rate, a per-word rate, the kinds (swapped letters, dropped letter, doubled letter, adjacent key, merged words) and your frequent misspellings. Counts accumulate across runs; a `full` relearn starts fresh.
+- Apply: deterministic (the same draft always gets the same typos), in the Slack draft hook path, at your measured rate (or the configured `rate`), for Slack DM and Slack channel only. Jira, Confluence and GitHub stay typo-free. It replays a known misspelling where it has one, otherwise generates one from your learnt kinds.
+- Never touched: URLs, inline/fenced code, mentions, channel names, Title-case names, numbers, emoji shortcodes, and the first word.
+- Messages the mod sees from a headless child agent are never given typos.
+- Turn it off with `"typos": { "enabled": false }`; set a fixed `"rate"` to override the measured one.
+- `injectTypos` (and the `misspellWord` primitive) are exported from `hooks/typo.ts` for reuse by the agent score mod.
 
 ## Structure
 
