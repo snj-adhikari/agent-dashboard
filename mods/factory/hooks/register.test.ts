@@ -240,6 +240,34 @@ test('in the Herdr app the run file tracks the lead, subagents and hc developers
   expect(w.file().ended).toBe(true)
 })
 
+test('no FACTORY signal while agents are still running waits, not blocks, and does not ask', async ($, on) => {
+  const live = [{ id: 'a1', type: 'factory:developer', description: 'build card', status: 'running' }]
+  const w = office(on, live)
+  const sent: string[] = []
+  on('session.send', (_$, e) => (sent.push(e.text), { isDelivered: true }) as never)
+  await $.command.run({ command: 'factory-report', args: 'main-grille' } as never)
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  await $.turn.complete({ reason: 'answer', answer: 'still building the card' } as never)
+  await w.clock.advance(10)
+  expect(w.file().lead.status).toBe('idle')
+  expect(sent).toEqual([])
+})
+
+test('no FACTORY signal with nothing running blocks and asks', async ($, on) => {
+  const w = office(on, [])
+  const sent: string[] = []
+  on('session.send', (_$, e) => (sent.push(e.text), { isDelivered: true }) as never)
+  w.hc.terminals = []
+  await $.command.run({ command: 'factory-report', args: 'main-grille' } as never)
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  await $.turn.complete({ reason: 'answer', answer: 'done thinking it over' } as never)
+  await w.clock.advance(10)
+  expect(w.file().lead.status).toBe('blocked')
+  expect(sent[0]).toContain('ASK')
+})
+
 test('a developer whose terminal is gone stays in the run file as done', async ($, on) => {
   const w = office(on, [])
   await $.command.run({ command: 'factory', args: 'add dark mode' } as never)

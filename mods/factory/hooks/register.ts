@@ -200,6 +200,14 @@ async function deliver($: Engine, lead: string, text: string): Promise<void> {
   await $.session.send({ to: lead, text })
 }
 
+/** True when any of the lead's subagents or Herdr app developer terminals are still working. */
+async function agentsRunning($: Engine, r: FactoryRun): Promise<boolean> {
+  if ((await $.agent.list()).some(a => a.type.startsWith('factory:') && (a.status === 'running' || a.status === 'pending'))) return true
+  if (r?.lead && (await $.env.get('HC_TERMINAL_ID')))
+    return (await hcDevs($, r.lead.terminal).catch(() => [])).some(d => d.status === 'working')
+  return false
+}
+
 /** Writes the run file the office view reads; it never breaks the run. */
 async function publish($: Engine, o: { ended?: boolean; lead?: OfficeStatus; finished?: string } = {}): Promise<void> {
   try {
@@ -303,16 +311,17 @@ export const register: Register = on => {
     const signal = e.answer.match(/FACTORY:\s*(CONTINUE|WAIT|ASK|DONE)/)?.[1]
     const lead = await read($, reportTo)
     const capped = signal === 'CONTINUE' && r.round >= MAX_ROUNDS
-    if (lead && (signal === 'ASK' || signal === 'DONE' || !signal || capped)) {
+    const waiting = !signal && (await agentsRunning($, r))
+    if (lead && (signal === 'ASK' || signal === 'DONE' || (!signal && !waiting) || capped)) {
       const ask = signal === 'DONE' ? 'DONE' : HUMAN_ONLY.test(e.answer) ? 'ASK (HUMAN ONLY: pass to the human verbatim, do not answer)' : 'ASK (answer from the brief and your context; ask the human if unsure)'
       const tag = capped ? `STOPPED at ${MAX_ROUNDS} rounds` : ask
       const text = `factory lead here: "${r.goal}" ${tag} (round ${r.round})\n${e.answer.slice(-1500)}`
       $.clock.after(0, () => void deliver($, lead, text))
     }
     const ends = signal === 'DONE' || (signal === 'CONTINUE' && r.round >= MAX_ROUNDS)
-    const leadStatus: OfficeStatus = signal === 'DONE' ? 'done' : signal === 'WAIT' ? 'idle' : signal === 'CONTINUE' ? 'working' : 'blocked'
+    const leadStatus: OfficeStatus = signal === 'DONE' ? 'done' : signal === 'WAIT' || waiting ? 'idle' : signal === 'CONTINUE' ? 'working' : 'blocked'
     await publish($, { ended: ends, lead: leadStatus })
-    if (signal === 'WAIT') {
+    if (signal === 'WAIT' || waiting) {
       $.ui.status(`factory: waiting on agents (round ${r.round})`)
     } else if (signal === 'DONE') {
       await update($, run, () => null)
