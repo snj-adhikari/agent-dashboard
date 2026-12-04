@@ -4,8 +4,6 @@ export const POKES_FOR_DIZZY = 3;
 export const POKE_WINDOW_MS = 1_700;
 export const DIZZY_MS = 3_300;
 export const SURPRISE_MS = 450;
-export const FLY_MS = 450;
-export const RETURN_DELAY_MS = 600;
 export const LAND_MS = 250;
 export const SLEEP_AFTER_MS = 120_000;
 export const SLEEP_POINTER_PT = 150;
@@ -13,7 +11,6 @@ export const FPS_ACTIVE = 30;
 export const FPS_ASLEEP = 10;
 
 export type PokeResult = 'poke' | 'dizzy' | 'ignored';
-export type Place = 'desktop' | 'island';
 
 /** Persisted between launches. */
 export interface DesktopPosition { x: number; y: number; onDesktop: boolean }
@@ -42,7 +39,6 @@ export class DesktopMascotLogic {
   private pokes: number[] = [];
   private dizzyUntil = -Infinity;
   private pending = false;
-  private clearedAt = -Infinity;
   private alertAt = -Infinity;
   private lastActivity: number;
 
@@ -70,19 +66,17 @@ export class DesktopMascotLogic {
   alerts(pending: boolean): void {
     const t = this.now();
     if (pending && !this.pending) this.alertAt = t;
-    if (!pending && this.pending) this.clearedAt = t;
     if (pending) this.activity();
     this.pending = pending;
   }
 
-  /** Surprised for 0.45 s before flying to the island. */
+  /** Surprised for 0.45 s on a new alert; the mascot never leaves its spot. */
   get surprised(): boolean {
     return this.pending && this.now() - this.alertAt < SURPRISE_MS;
   }
 
-  place(): Place {
-    if (this.pending) return this.surprised ? 'desktop' : 'island';
-    return this.now() - this.clearedAt < RETURN_DELAY_MS ? 'island' : 'desktop';
+  get waiting(): boolean {
+    return this.pending && !this.surprised;
   }
 
   activity(): void {

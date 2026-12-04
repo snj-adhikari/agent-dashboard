@@ -52,6 +52,18 @@ struct UsageChip: View {
     }
 }
 
+struct PointsTag: View {
+    let badge: PointsBadge?
+    var body: some View {
+        if let b = badge {
+            Text(b.text).font(.system(size: 9, weight: .medium)).foregroundColor(.gray)
+                .padding(.horizontal, 4).padding(.vertical, 1)
+                .background(RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.08)))
+                .help(b.title)
+        }
+    }
+}
+
 /** Bundled Fluent emoji by name, falling back to an SF Symbol when the build skipped the emoji fetch. */
 struct EmojiIcon: View {
     private static var cache: [String: NSImage] = [:]

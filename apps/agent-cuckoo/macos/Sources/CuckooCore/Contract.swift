@@ -75,9 +75,18 @@ public struct Approval: Codable, Equatable, Identifiable {
         self.kind = kind
     }
 
-    public var isCommitOrPush: Bool {
-        command.range(of: #"git\s+(commit|push)"#, options: .regularExpression) != nil
+    public var isCommitOrPush: Bool { Self.isGitGrant(command) }
+
+    /** Mirrors the server's GIT_GRANT: git, any flags, then commit or push, within one command. */
+    public static func isGitGrant(_ text: String) -> Bool {
+        text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            .range(of: #"\bgit\b[^;&|]*?\s(commit|push)\b"#, options: .regularExpression) != nil
     }
+
+    /** One button per offered option; the generic `ask` tool and git grants fall back to Approve/Deny or the terminal. */
+    public var optionButtons: [ApprovalOption] { tool == "ask" || isCommitOrPush ? [] : options }
+
+    public func optionRequest(_ key: String) -> ApproveRequest { ApproveRequest(id: id, option: key, screenHash: screenHash) }
 
     public var decisions: [Decision] {
         options.count >= 3 ? [.allow, .always, .deny] : [.allow, .deny]
@@ -193,8 +202,10 @@ public struct ActionResult: Codable, Equatable {
 
 public struct SayRequest: Codable { public var agentId: String; public var text: String
     public init(agentId: String, text: String) { self.agentId = agentId; self.text = text } }
-public struct ApproveRequest: Codable { public var id: String; public var decision: Decision
-    public init(id: String, decision: Decision) { self.id = id; self.decision = decision } }
+public struct ApproveRequest: Codable { public var id: String; public var decision: Decision?
+    public var option: String?; public var screenHash: String?
+    public init(id: String, decision: Decision? = nil, option: String? = nil, screenHash: String? = nil) {
+        self.id = id; self.decision = decision; self.option = option; self.screenHash = screenHash } }
 public struct FocusRequest: Codable { public var agentId: String
     public init(agentId: String) { self.agentId = agentId } }
 public struct LaunchRequest: Codable { public var cwd: String; public var prompt: String; public var cli: String

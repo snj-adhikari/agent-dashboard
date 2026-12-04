@@ -224,7 +224,7 @@ struct IslandRoot: View {
             switch model.mode {
             case .hidden: EmptyView()
             case .compact:
-                CompactView(store: store, board: board, side: side, notch: model.notchSize.width)
+                CompactView(store: store, board: board, side: side, notch: model.notchSize.width, attention: model.attention)
                     .frame(height: model.notchSize.height)
                     .transition(.content(motion))
             case .home:
@@ -255,14 +255,13 @@ struct IslandRoot: View {
         }
         .onChange(of: side.drop) { _ in syncView() }
         .onChange(of: side.listening) { _ in syncView() }
-        .onChange(of: model.tab) { _ in syncView() }
+        .onChange(of: model.tab) { _ in RowState.shared.tabChanged(); CardState.shared.homeContent = 0; syncView() }
         .onChange(of: store.queue.head == nil) { _ in syncView() }
         .onChange(of: store.offline) { _ in syncView() }
         .onChange(of: store.chatMessages.count) { _ in syncView() }
         .onChange(of: cards.homeContent) { _ in syncView() }
         .onChange(of: collapsed) { _ in syncView() }
         .onChange(of: guideSeen) { _ in syncView() }
-        .onChange(of: store.queue.head?.id) { id in if id != nil { collapsed = false } }
         .onChange(of: liveCards) { cards.expansion.prune(keeping: $0) }
     }
 
@@ -298,7 +297,7 @@ struct IslandRoot: View {
         case .messages, .services, .portfolio, .music, .notes: v = .side
         }
         let shown: IslandView = collapsed ? .collapsed : !guideSeen ? .settings
-            : model.tab == .agents && cards.homeContent > 0 ? .fit(v, content: cards.homeContent) : v
+            : [.agents, .sessions, .panel].contains(model.tab) && cards.homeContent > 0 ? .fit(v, content: cards.homeContent) : v
         if model.view != shown { model.view = shown }
     }
 }
@@ -307,10 +306,16 @@ enum IslandKey {
     static let collapsed = "islandCollapsed"
 }
 
-/** Natural height of the home card, so the island can grow to fit it. */
-private struct HomeContentHeight: PreferenceKey {
+/** Natural height of the home, Sessions or Main agents card, so the island can grow to fit it. */
+struct HomeContentHeight: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+extension View {
+    func measuresContentHeight() -> some View {
+        background(GeometryReader { Color.clear.preference(key: HomeContentHeight.self, value: $0.size.height) })
+    }
 }
 
 struct ShellView: View {
@@ -378,6 +383,7 @@ struct ShellView: View {
             Spacer()
             HStack(spacing: 14) {
                 if model.tab == .agents { UsageChip(window: store.usage).font(.system(size: 11, weight: .medium)) }
+                if let p = Points.pool(store.points) { Text(p.text).font(.system(size: 11, weight: .medium)).foregroundColor(.gray).help(p.title) }
                 icon(collapsed ? "chevron.down" : "chevron.up", t(collapsed ? "island.expand" : "island.collapse")) { collapsed.toggle() }
                 icon("gearshape.fill", t("common.settings")) { model.tab = .settings; model.showAbout = false }
                 icon(settings.soundsOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
@@ -444,20 +450,25 @@ struct ShellView: View {
         }
     }
 
+    // Gated on the live tab so an outgoing card mid-transition can't overwrite the incoming height.
+    private func publishContent(_ h: CGFloat, for tab: HomeTab) {
+        if model.tab == tab, abs(h - CardState.shared.homeContent) > 0.5 { CardState.shared.homeContent = h }
+    }
+
     @ViewBuilder private var tabCard: some View {
         Group {
             switch model.tab {
             case .agents:
                 ScrollView {
-                    HomeCard(store: store, board: board, focused: $focused)
-                        .background(GeometryReader { Color.clear.preference(key: HomeContentHeight.self, value: $0.size.height) })
+                    HomeCard(store: store, board: board, focused: $focused).measuresContentHeight()
                 }
-                .onPreferenceChange(HomeContentHeight.self) { h in
-                    if abs(h - CardState.shared.homeContent) > 0.5 { CardState.shared.homeContent = h }
-                }
-            case .chat: ChatView(store: store, settings: settings, model: model, voice: side.voice) { island.close() }
-            case .panel: ScrollView { MainAgentsView(store: store, model: model).padding(12) }
-            case .sessions: SessionsView(store: store)
+                .onPreferenceChange(HomeContentHeight.self) { publishContent($0, for: .agents) }
+            case .chat: ChatView(store: store, settings: settings, model: model, board: board, voice: side.voice) { island.close() }
+            case .panel:
+                ScrollView { MainAgentsView(store: store, model: model).padding(12).measuresContentHeight() }
+                    .onPreferenceChange(HomeContentHeight.self) { publishContent($0, for: .panel) }
+            case .sessions:
+                SessionsView(store: store).onPreferenceChange(HomeContentHeight.self) { publishContent($0, for: .sessions) }
             case .launch: LauncherView(store: store, settings: settings, model: model).padding(12)
             case .settings: SettingsCard(store: store, settings: settings, model: model, side: side).padding(12)
             case .drop: dropCard

@@ -370,6 +370,7 @@
   "guide.control.body": "複数のエージェントへの送信や承認・拒否は、確認を押すまで実行されません。セッション行をクリックすると、返信・続行・承認・停止ができます。",
   "guide.keys.title": "ショートカット",
   "guide.keys.body": "グローバルショートカットがオンのとき {openChat} でチャットを開きます。Enter で送信、Shift-Enter で改行、Esc で閉じます。",
+  "guide.keys.bodyOff": "Enter で送信、Shift-Enter で改行、Esc で閉じます。",
   "settings.showGuide": "ガイドを表示",
   "supervise.placeholder": "エージェントに質問・指示…",
   "supervise.confirm": "確認",
@@ -378,6 +379,7 @@
   "supervise.expired": "このリクエストは期限切れです。もう一度送信してください。",
   "supervise.sentTo": "{names} に送信しました",
   "supervise.answerInTerminal": "commit/push にはターミナルで回答してください",
+  "supervise.failedFor": "{names} は未完了",
   "supervise.replyFrom": "{name} からの返信",
   "supervise.askFrom": "{name} からの質問",
   "supervise.answer": "回答",
@@ -392,5 +394,9 @@
   "card.expand": "カードを展開",
   "card.collapse": "カードを折りたたむ",
   "island.expand": "アイランドを展開",
-  "island.collapse": "アイランドを折りたたむ"
+  "island.collapse": "アイランドを折りたたむ",
+  "points.pill": "{points} pt",
+  "points.title": "今週のチームポイント: {week}",
+  "points.agent": "{points} pt",
+  "points.agentTitle": "{name}: {points}ポイント、今週 {week}"
 }

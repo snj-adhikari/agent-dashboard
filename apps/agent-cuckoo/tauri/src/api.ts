@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { Hemisphere, OutfitChoice } from './outfit';
-import type { ApiError, ChatResponse, Cli, CuckooState, Decision, FocusResponse, RecapResponse, SideActionResponse, SideDataResponse, SideId, SideResponse, SideSettingsRequest, StopResponse, SuperviseConfirmResponse, SuperviseResponse, UploadResponse, Usage } from './types';
+import type { ApiError, ChatResponse, Cli, CuckooState, Decision, FocusResponse, RecapResponse, SideActionResponse, SideDataResponse, SideId, SideResponse, SideSettingsRequest, StopResponse, SuperviseConfirmResponse, SuperviseResponse, UploadResponse, Usage, DemeritsSnapshot } from './types';
 import { t } from './i18n';
 
 export interface Settings {
@@ -29,6 +29,7 @@ const post = <T>(what: string, body: object): Promise<T> => invoke('cuckoo_post'
 
 export const say = (agentId: string, text: string) => post<{ ok: true; relayKey: string; sha256: string }>('say', { agentId, text });
 export const approve = (id: string, decision: Decision) => post<{ ok: true; sent: string }>('approve', { id, decision });
+export const answerOption = (id: string, option: string, screenHash: string) => post<{ ok: true; sent: string }>('approve', { id, option, screenHash });
 export const focus = (agentId: string) => post<FocusResponse>('focus', { agentId });
 export const launch = (cwd: string, prompt: string, cli: string) => post<{ ok: true; ref: string }>('launch', { cwd, prompt, cli });
 export const supervise = (text: string, conversationId: string | null, cli: string | null) => post<SuperviseResponse>('supervise', { text, conversationId, cli });
@@ -78,3 +79,4 @@ export function errorText(e: unknown): string {
   if (err?.error === 'timeout') return t('error.chatSlow');
   return err?.message ?? String(e);
 }
+export const demerits = (): Promise<DemeritsSnapshot> => invoke('cuckoo_get', { what: 'demerits' });

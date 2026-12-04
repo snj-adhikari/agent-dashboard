@@ -370,6 +370,7 @@
   "guide.control.body": "Un envoi à plusieurs agents, une approbation ou un refus attend que vous appuyiez sur Confirmer. Cliquez sur une ligne de session pour répondre, continuer, approuver ou arrêter.",
   "guide.keys.title": "Raccourcis",
   "guide.keys.body": "{openChat} ouvre Chat quand les raccourcis globaux sont activés. Entrée envoie, Maj-Entrée ajoute une ligne, Échap ferme.",
+  "guide.keys.bodyOff": "Entrée envoie, Maj-Entrée ajoute une ligne, Échap ferme.",
   "settings.showGuide": "Afficher le guide",
   "supervise.placeholder": "Demandez ou dites quelque chose à vos agents…",
   "supervise.confirm": "Confirmer",
@@ -378,6 +379,7 @@
   "supervise.expired": "Cette demande a expiré. Renvoyez-la.",
   "supervise.sentTo": "Envoyé à {names}",
   "supervise.answerInTerminal": "Répondez au commit/push dans le terminal",
+  "supervise.failedFor": "Non effectué pour {names}",
   "supervise.replyFrom": "Réponse de {name}",
   "supervise.askFrom": "{name} demande",
   "supervise.answer": "Répondre",
@@ -392,5 +394,9 @@
   "card.expand": "Déplier la carte",
   "card.collapse": "Replier la carte",
   "island.expand": "Déplier l'île",
-  "island.collapse": "Replier l'île"
+  "island.collapse": "Replier l'île",
+  "points.pill": "{points} pts",
+  "points.title": "Points d'équipe cette semaine : {week}",
+  "points.agent": "{points} pts",
+  "points.agentTitle": "{name} : {points} points, {week} cette semaine"
 }

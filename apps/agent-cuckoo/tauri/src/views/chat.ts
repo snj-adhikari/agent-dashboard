@@ -139,6 +139,9 @@ function setMood(m: ChatMood, onMood: (m: ChatMood) => void): void {
 function apply(res: SuperviseResponse): void {
   chat.conversationId = res.conversationId;
   if (res.text) push({ role: 'assistant', text: res.text });
+  const named = (rs: SuperviseResponse['results']): string => rs.map((r) => res.targets.find((x) => x.agentId === r.agentId)?.name ?? r.agentId).join(', ');
+  const failedRs = res.results.filter((r) => !r.ok && r.error !== 'grant_in_terminal');
+  if (failedRs.length) push({ role: 'assistant', text: t('supervise.failedFor', { names: named(failedRs) }) });
   if (res.results.some((r) => r.error === 'grant_in_terminal')) push({ role: 'assistant', text: t('supervise.answerInTerminal') });
   chat.pending = res.pending;
   if (res.intent !== 'send' || res.pending) return;

@@ -7,6 +7,7 @@ import { approvalCard, h, icon, type Kit } from './cards';
 import { miniMascot } from './mascot';
 import { agentControls, isExpanded, pruneReplies, replyText, rowToggle } from './agent-controls';
 import { t } from '../i18n';
+import { pointsTag } from '../points';
 
 export function mainRows(agents: Agent[]): Agent[] {
   const seen = new Set<string>();
@@ -80,6 +81,7 @@ export function mainsView(d: MainsData, kit: Kit, onApproved: (id: string) => vo
           miniMascot(kit.pose(a), a.colour, kit.stateBadge(a), 16),
           h('span', { class: 'main-badge' }, t('common.main')),
           h('span', { class: 'name' }, a.codename ?? a.name),
+          pointsTag(a),
           h('span', { class: 'muted' }, a.space),
           h('span', { class: `status ${a.state}` }, a.state),
         ),

@@ -68,13 +68,17 @@ export async function approve(body: Body): Promise<object> {
   if (!found) throw new CuckooError('stale', 'that prompt is no longer pending')
   const { approval, agent, text } = found
   if (isGitGrant(`${approval.command}\n${text}`)) throw new CuckooError('grant_in_terminal', 'answer commit/push in the terminal')
+  const picked = body.option !== undefined
+  if (picked && approval.tool === 'ask') throw new CuckooError('bad_request', 'this prompt has no selectable options')
+  if (picked && !approval.options.some((o) => o.key === body.option)) throw new CuckooError('bad_request', `option ${String(body.option)} is not offered`)
   const decision = body.decision as Decision
   const ask = approval.tool === 'ask'
-  const sent = ask ? (decision === 'allow' ? 'Approved' : decision === 'deny' ? 'Denied' : decisionKey(decision, 2)) : decisionKey(decision, approval.options.length)
+  const sent = picked ? (body.option as string) : ask ? (decision === 'allow' ? 'Approved' : decision === 'deny' ? 'Denied' : decisionKey(decision, 2)) : decisionKey(decision, approval.options.length)
   await assertFresh(agent)
+  if (picked && body.screenHash !== approval.screenHash) throw new CuckooError('stale', 'the prompt changed on screen')
   const now = await readDialog(agent)
   if (!now || shortHash(now.text) !== approval.screenHash) throw new CuckooError('stale', 'the prompt changed on screen')
-  logRelay(relayKey(agent), sent)
+  logRelay(relayKey(agent), picked ? `${agent.id} option ${sent}` : sent)
   if (ask) await typeText(agent, sent)
   else await sendKeys(agent, [sent])
   return { ok: true, sent }

@@ -370,6 +370,7 @@
   "guide.control.body": "Versturen naar meerdere agents, goedkeuren of weigeren wacht tot je op Bevestigen drukt. Klik op een sessierij om te antwoorden, door te gaan, goed te keuren of te stoppen.",
   "guide.keys.title": "Sneltoetsen",
   "guide.keys.body": "{openChat} opent Chat als globale sneltoetsen aan staan. Enter verstuurt, Shift-Enter voegt een regel toe, Esc sluit.",
+  "guide.keys.bodyOff": "Enter verstuurt, Shift-Enter voegt een regel toe, Esc sluit.",
   "settings.showGuide": "Gids tonen",
   "supervise.placeholder": "Vraag of zeg iets tegen je agents…",
   "supervise.confirm": "Bevestigen",
@@ -378,6 +379,7 @@
   "supervise.expired": "Dit verzoek is verlopen. Stuur het opnieuw.",
   "supervise.sentTo": "Verstuurd naar {names}",
   "supervise.answerInTerminal": "Beantwoord commit/push in de terminal",
+  "supervise.failedFor": "Niet gelukt voor {names}",
   "supervise.replyFrom": "Antwoord van {name}",
   "supervise.askFrom": "{name} vraagt",
   "supervise.answer": "Antwoorden",
@@ -392,5 +394,9 @@
   "card.expand": "Kaart uitklappen",
   "card.collapse": "Kaart inklappen",
   "island.expand": "Eiland uitklappen",
-  "island.collapse": "Eiland inklappen"
+  "island.collapse": "Eiland inklappen",
+  "points.pill": "{points} pnt",
+  "points.title": "Teampunten deze week: {week}",
+  "points.agent": "{points} pnt",
+  "points.agentTitle": "{name}: {points} punten, {week} deze week"
 }

@@ -14,12 +14,6 @@ enum ClientError: Error, LocalizedError {
     var code: String? { if case let .server(_, c, _) = self { return c }; return nil }
 }
 
-private struct ApproveBody: Encodable {
-    let id: String
-    let decision: Decision
-    let option: String?
-}
-
 struct MonitorClient {
     let base: URL
     let tokenURL: URL
@@ -78,6 +72,7 @@ struct MonitorClient {
     func state() async throws -> CuckooState { try await send(request("state")) }
     func usage() async throws -> Usage { try await send(request("usage")) }
     func clis() async throws -> [CLIInfo] { try await send(request("clis")) }
+    func demerits() async throws -> DemeritsSnapshot { try await send(request("demerits")) }
 
     func chat(_ body: ChatRequest) async throws -> ActionResult {
         try await send(request("chat", body: try JSONEncoder().encode(body)), session: Self.chatSession)
@@ -104,10 +99,7 @@ struct MonitorClient {
 
     func launch(_ body: LaunchRequest) async throws -> ActionResult { try await post("launch", body) }
 
-    /** `option` carries a question's chosen label; the server ignores it until it supports picking by label. */
-    func approve(_ id: String, _ decision: Decision, option: String?) async throws -> ActionResult {
-        try await post("approve", ApproveBody(id: id, decision: decision, option: option))
-    }
+    func approve(_ body: ApproveRequest) async throws -> ActionResult { try await post("approve", body) }
 
     func side() async throws -> SideResponse { try await send(request("side")) }
     func sideData(_ id: SideId) async throws -> SideDataResponse { try await send(request("side/\(id.rawValue)")) }

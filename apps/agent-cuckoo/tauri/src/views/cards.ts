@@ -33,30 +33,49 @@ export interface Kit {
   editable: Record<string, unknown>;
 }
 
-export interface CardButton { decision: Decision; label: string; primary: boolean }
+export interface CardButton { decision?: Decision; option?: string; label: string; primary: boolean }
 export interface CardModel { title: string; question: boolean; buttons: CardButton[]; terminal: boolean; counter: string | null }
+
+/** True when the agent offered real options to click; a bare "ask" approval falls back to Approve/Deny. */
+export const hasOptions = (a: Approval): boolean => a.tool !== 'ask' && a.options.length > 0;
 
 export function cardModel(a: Approval, index: number, total: number, who: string, blocked = false): CardModel {
   const kind = approvalKind(a);
   const terminal = blocked || isGitGrant(a.command);
   const title = t(kind === 'plan' ? 'approval.planReady' : kind === 'question' ? 'approval.asking' : 'approval.needsPermission', { name: who });
-  const labels =
-    kind === 'plan'
-      ? { deny: t('approval.keepPlanning'), allow: t('approval.approvePlan') }
-      : kind === 'question' && a.options.length === 2
-        ? { deny: a.options[1].label, allow: a.options[0].label }
-        : { deny: t('common.deny'), allow: t('common.allow') };
   const buttons: CardButton[] = terminal
     ? []
-    : [
-        { decision: 'deny', label: labels.deny, primary: false },
-        ...(a.options.length === 3 ? [{ decision: 'always' as const, label: t('common.always'), primary: false }] : []),
-        { decision: 'allow', label: labels.allow, primary: true },
-      ];
+    : hasOptions(a)
+      ? a.options.map((o, i) => ({ option: o.key, label: o.label, primary: i === 0 }))
+      : [
+          { decision: 'deny', label: t('common.deny'), primary: false },
+          { decision: 'allow', label: t('common.allow'), primary: true },
+        ];
   return { title, question: kind === 'question', buttons, terminal, counter: total > 1 ? t('approval.position', { index: index + 1, total }) : null };
 }
 
 const terminalOnly = new Set<string>();
+const inflight = new Set<string>();
+
+export const isSending = (id: string): boolean => inflight.has(id);
+
+/** Posts one clicked option for an approval; one send at a time per approval. Returns true when the agent accepted it. */
+export async function sendOption(a: Approval, option: string, kit: Kit): Promise<boolean> {
+  if (inflight.has(a.id)) return false;
+  inflight.add(a.id);
+  kit.render();
+  try {
+    await api.answerOption(a.id, option, a.screenHash);
+    return true;
+  } catch (e) {
+    if ((e as Partial<ApiError>)?.error === 'grant_in_terminal') terminalOnly.add(a.id);
+    kit.flash(api.errorText(e));
+    if ((e as Partial<ApiError>)?.error === 'stale') return true;
+    return false;
+  } finally {
+    inflight.delete(a.id);
+  }
+}
 
 /** Flips the card's stored state, re-renders, and cross-fades the new card when Reduce Motion is on. */
 export function toggleCard(id: string, onToggle: () => void, fallback = false): void {
@@ -95,9 +114,15 @@ function cardText(tag: 'p' | 'code', cls: string, text: string, id: string, kit:
 
 export function approvalCard(a: Approval, index: number, total: number, agent: Agent | undefined, kit: Kit, onDone: (id: string) => void): HTMLElement {
   const m = cardModel(a, index, total, agent?.codename ?? agent?.name ?? a.agentId, terminalOnly.has(a.id));
-  const decide = (d: Decision) => async () => {
+  const busy = isSending(a.id);
+  const click = (b: CardButton) => async () => {
+    if (b.option !== undefined) {
+      if (await sendOption(a, b.option, kit)) onDone(a.id);
+      else kit.render();
+      return;
+    }
     try {
-      await api.approve(a.id, d);
+      await api.approve(a.id, b.decision!);
       onDone(a.id);
     } catch (e) {
       if ((e as Partial<ApiError>)?.error === 'grant_in_terminal') terminalOnly.add(a.id);
@@ -114,6 +139,6 @@ export function approvalCard(a: Approval, index: number, total: number, agent: A
     text.el,
     m.terminal
       ? h('div', { class: 'actions' }, h('button', { class: 'primary', disabled: !canJump, onclick: () => agent && kit.focus(agent) }, t('approval.replyInTerminal')))
-      : h('div', { class: 'actions' }, ...m.buttons.map((b) => h('button', { class: b.primary ? 'primary' : '', onclick: decide(b.decision) }, b.label))),
+      : h('div', { class: 'actions' }, ...m.buttons.map((b) => h('button', { class: b.primary ? 'primary' : '', disabled: busy, onclick: click(b) }, b.label))),
   );
 }

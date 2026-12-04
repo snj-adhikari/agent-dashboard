@@ -116,7 +116,7 @@ async function main(): Promise<void> {
   assert.deepStrictEqual(calls.map((c) => [c.cmd, ...c.args]), [
     ['herdr', 'agent', 'send-keys', 'w1:p2', 'Escape'],
     ['hc', 'keys', 't3k', 'escape'],
-    ['cmux', 'send-key', '--workspace', 'workspace:4', 'escape'],
+    ['cmux', 'send-key', '--workspace', 'workspace:4', '--surface', 'surface:7', 'escape'],
     ['tmux', 'send-keys', '-t', 'ad-x', 'Escape']
   ])
   await assert.rejects(typeText(bareA, 'x'), /cannot send/)
@@ -200,6 +200,39 @@ async function main(): Promise<void> {
   assert.ok(!calls.some((c) => c.args.join(' ').toLowerCase().includes('yes')), 'never types yes')
   assert.strictEqual(JSON.parse(fs.readFileSync(relayFile, 'utf8').trim().split('\n').pop() as string).sha256, textHash('2'), 'keystroke relay-logged')
 
+
+  const waitingCmux = { ...cmuxA, state: 'waiting' as const }
+  const opt = (id: string, option: unknown, screenHash: unknown) => call('approve', { id, option, screenHash })
+  const keySends = (): typeof calls => calls.filter((c) => /send-key/.test(c.args.join(' ')))
+  screen = DIALOG3
+  rememberAgents([waitingA, hcA, waitingCmux, tmuxA, bareA])
+  const [o1, oc] = await approvalsFor([waitingA, waitingCmux])
+  calls.length = 0
+  const notOffered = await opt(o1.id, '9', o1.screenHash)
+  assert.deepStrictEqual([notOffered.status, notOffered.body.error], [400, 'bad_request'], 'option not offered')
+  const staleClient = await opt(o1.id, '2', 'deadbeefdeadbeef')
+  assert.deepStrictEqual([staleClient.status, staleClient.body.error], [409, 'stale'], 'stale client hash')
+  screen = DIALOG3.replace('npm run check', 'npm run other')
+  assert.strictEqual((await opt(o1.id, '2', o1.screenHash)).status, 409, 'changed screen')
+  assert.strictEqual(keySends().length, 0, 'no keys on any refusal')
+  screen = DIALOG3
+  const good = await opt(o1.id, '3', o1.screenHash)
+  assert.deepStrictEqual([good.status, good.body], [200, { ok: true, sent: '3' }])
+  assert.deepStrictEqual(keySends().map((c) => [c.cmd, ...c.args]), [['herdr', 'agent', 'send-keys', 'w1:p2', '3']], 'exactly [key] to exactly that agent')
+  assert.strictEqual(JSON.parse(fs.readFileSync(relayFile, 'utf8').trim().split('\n').pop() as string).sha256, textHash(`${herdrA.id} option 3`), 'relay log names agent and option')
+  calls.length = 0
+  assert.strictEqual((await opt(oc.id, '1', oc.screenHash)).status, 200)
+  assert.deepStrictEqual(keySends().map((c) => [c.cmd, ...c.args]), [['cmux', 'send-key', '--workspace', 'workspace:4', '--surface', 'surface:7', '1']], 'cmux keys target the read surface')
+  screen = '⏺ eon needs your approval to merge PR #86'
+  const [askAp] = await approvalsFor([waitingA])
+  calls.length = 0
+  const askOpt = await opt(askAp.id, '1', askAp.screenHash)
+  assert.deepStrictEqual([askOpt.status, askOpt.body.error], [400, 'bad_request'], 'ask fallback refuses options')
+  assert.strictEqual(calls.length, 0)
+  screen = DIALOG2
+  const [gitAp] = await approvalsFor([waitingA])
+  assert.strictEqual((await opt(gitAp.id, '1', gitAp.screenHash)).body.error, 'grant_in_terminal', 'git grant refused')
+  assert.strictEqual(keySends().length, 0)
   screen = DIALOG2
   const [push] = await approvalsFor([waitingA, waitingHc, bareA])
   const denied = await call('approve', { id: push.id, decision: 'allow' })

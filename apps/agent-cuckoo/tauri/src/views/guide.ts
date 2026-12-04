@@ -7,7 +7,7 @@ export const openChatCombo = (): string => (/Mac/i.test(globalThis.navigator?.us
 
 export interface GuideHandlers { page(n: number): void; close(): void }
 
-export function guideView(page: number, on: GuideHandlers): HTMLElement {
+export function guideView(page: number, on: GuideHandlers, captureShortcuts = false): HTMLElement {
   const id = GUIDE_PAGES[guideStep(page, 0)];
   const last = page >= GUIDE_PAGES.length - 1;
   return h(
@@ -18,7 +18,7 @@ export function guideView(page: number, on: GuideHandlers): HTMLElement {
       'div',
       { class: 'guide-page' },
       h('h4', {}, t(`guide.${id}.title`)),
-      h('p', {}, id === 'keys' ? t('guide.keys.body', { openChat: openChatCombo() }) : t(`guide.${id}.body`)),
+      h('p', {}, id === 'keys' ? (captureShortcuts ? t('guide.keys.body', { openChat: openChatCombo() }) : t('guide.keys.bodyOff')) : t(`guide.${id}.body`)),
     ),
     h(
       'div',

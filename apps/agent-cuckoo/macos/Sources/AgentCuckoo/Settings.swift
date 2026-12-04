@@ -25,7 +25,7 @@ final class Settings: ObservableObject {
         if URL(string: url)?.host == nil { url = "http://127.0.0.1:5818" }
         monitorURL = url
         repoPath = d.string(forKey: "repoPath") ?? Settings.defaultRepoPath()
-        soundsOn = d.object(forKey: "soundsOn") as? Bool ?? true
+        soundsOn = d.object(forKey: "soundsOn") as? Bool ?? false
         preferredScreen = d.object(forKey: "preferredScreen") as? Int
         recents = d.stringArray(forKey: "recents") ?? []
         launchCLI = d.string(forKey: "launchCLI") ?? "claude"

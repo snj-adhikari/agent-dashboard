@@ -370,6 +370,7 @@
   "guide.control.body": "Wysyłka do kilku agentów, zatwierdzenie lub odmowa czeka, aż naciśniesz Potwierdź. Kliknij wiersz sesji, aby odpowiedzieć, kontynuować, zatwierdzić lub zatrzymać.",
   "guide.keys.title": "Skróty",
   "guide.keys.body": "{openChat} otwiera Czat, gdy skróty globalne są włączone. Enter wysyła, Shift-Enter dodaje wiersz, Esc zamyka.",
+  "guide.keys.bodyOff": "Enter wysyła, Shift-Enter dodaje wiersz, Esc zamyka.",
   "settings.showGuide": "Pokaż przewodnik",
   "supervise.placeholder": "Zapytaj agentów lub wydaj polecenie…",
   "supervise.confirm": "Potwierdź",
@@ -378,6 +379,7 @@
   "supervise.expired": "To żądanie wygasło. Wyślij je ponownie.",
   "supervise.sentTo": "Wysłano do: {names}",
   "supervise.answerInTerminal": "Odpowiedz na commit/push w terminalu",
+  "supervise.failedFor": "Nie wykonano dla {names}",
   "supervise.replyFrom": "Odpowiedź od {name}",
   "supervise.askFrom": "{name} pyta",
   "supervise.answer": "Odpowiedz",
@@ -392,5 +394,9 @@
   "card.expand": "Rozwiń kartę",
   "card.collapse": "Zwiń kartę",
   "island.expand": "Rozwiń wyspę",
-  "island.collapse": "Zwiń wyspę"
+  "island.collapse": "Zwiń wyspę",
+  "points.pill": "{points} pkt",
+  "points.title": "Punkty zespołu w tym tygodniu: {week}",
+  "points.agent": "{points} pkt",
+  "points.agentTitle": "{name}: {points} pkt, {week} w tym tygodniu"
 }

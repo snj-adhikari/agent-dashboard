@@ -24,6 +24,7 @@ final class IslandModel: ObservableObject {
     @Published var mode: IslandMode = .hidden
     @Published var notchSize = IslandGeometry.fallbackSize
     @Published var typing = false
+    @Published var attention = false
     @Published var tab: HomeTab = .agents
     @Published var showAbout = false
     /** Expanded view shown; views set it so the island takes that view's height. */
@@ -69,6 +70,7 @@ final class IslandController {
     private let store: Store
     private var pollTimer: Timer?
     private var inside = false
+    private var staleCursor: CGPoint?
     private var bag = Set<AnyCancellable>()
 
     init(store: Store) {
@@ -91,7 +93,12 @@ final class IslandController {
             return self.model.typing || self.store.queue.head != nil
         }
         fsm.onTransition = { [weak self] from, to in self?.transition(from, to) }
-        store.onIslandEvent = { [weak self] in self?.fsm.send($0) }
+        fsm.onAttention = { [weak self] in self?.model.attention = $0 }
+        store.onIslandEvent = { [weak self] e in
+            guard let self else { return }
+            if !self.inside { self.staleCursor = NSEvent.mouseLocation }
+            self.fsm.send(e)
+        }
         store.settings.$openOnHover.sink { [weak self] in self?.fsm.openOnHover = $0 }.store(in: &bag)
         store.settings.$autoClose.sink { [weak self] in self?.fsm.autoClose = $0 }.store(in: &bag)
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
@@ -144,6 +151,7 @@ final class IslandController {
     private func transition(_ from: IslandMode, _ to: IslandMode) {
         let m = store.motion
         withAnimation((to == .home ? m.open : m.close).animation) { model.mode = to }
+        RowState.shared.islandChanged(to: to)
         if to == .home {
             store.play(.open)
         } else {
@@ -168,7 +176,8 @@ final class IslandController {
     private func tick() {
         let p = NSEvent.mouseLocation
         let island = islandFrame
-        let hit = island.insetBy(dx: -6, dy: -6).contains(p)
+        var hit = island.insetBy(dx: -6, dy: -6).contains(p)
+        if let s = staleCursor { if s == p { hit = false } else { staleCursor = nil } }
         let near = island.insetBy(dx: -120, dy: -80).contains(p)
         if hit != inside {
             inside = hit

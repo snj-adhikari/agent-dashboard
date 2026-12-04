@@ -1,6 +1,7 @@
 import AppKit
 import CuckooCore
 import Foundation
+import os
 
 struct ChatMessage: Identifiable, Equatable {
     /** `agent` = a reply or ask streamed from an agent the supervisor sent to. */
@@ -13,8 +14,11 @@ struct ChatMessage: Identifiable, Equatable {
     var ask = false
 }
 
+enum SendTrigger: String { case `continue`, typed, drop, option, supervise, approve, deny }
+
 @MainActor
 final class Store: ObservableObject {
+    static let sendLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "dev.nightwalker.agent-cuckoo", category: "send")
     @Published private(set) var groups: [PillGroup] = []
     @Published private(set) var pills: [Pill] = []
     /** Per-CLI board pills (most urgent session each, waiting pop-outs); feed to `SessionBoard.slots`. */
@@ -22,6 +26,7 @@ final class Store: ObservableObject {
     @Published private(set) var queue = ApprovalQueue()
     @Published private(set) var replies: [Reply] = []
     @Published private(set) var usage: UsageWindow?
+    @Published private(set) var points: DemeritsSnapshot?
     @Published private(set) var clis: [CLIInfo] = []
     @Published private(set) var offline = true
     @Published var notice: String?
@@ -114,7 +119,7 @@ final class Store: ObservableObject {
     func poll() {
         guard !inFlight else { return }
         inFlight = true
-        let c = client, slow = ticks % 15 == 0
+        let c = client, slow = ticks % 15 == 0, pts = ticks % 30 == 0
         ticks += 1
         Task {
             defer { inFlight = false }
@@ -125,6 +130,10 @@ final class Store: ObservableObject {
                     usage = (try? await c.usage())?.claude
                     clis = (try? await c.clis()) ?? clis
                     await refreshSide()
+                }
+                if pts {
+                    let d = try? await c.demerits()
+                    points = d?.ok == true ? d : nil
                 }
             } catch {
                 offline = true
@@ -271,9 +280,10 @@ final class Store: ObservableObject {
         }
     }
 
-    func say(_ text: String, to targets: [Agent]) async {
+    func say(_ text: String, to targets: [Agent], trigger: SendTrigger = .typed) async {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return }
+        for a in targets { logSend(a.id, trigger) }
         lastErrorCode = nil
         var failed: [String] = []
         for a in targets {
@@ -284,8 +294,22 @@ final class Store: ObservableObject {
         notice = failed.isEmpty ? CuckooCore.t("status.sentToCount", ["count": String(targets.count)]) : failed.joined(separator: "\n")
     }
 
-    /** `option` is a question's chosen option label, sent alongside the decision. */
-    func answer(_ approval: Approval, _ decision: Decision, option: String? = nil) async {
+    func answer(_ approval: Approval, _ decision: Decision) async {
+        logSend(approval.agentId, decision == .allow ? .approve : .deny)
+        await send(approval, ApproveRequest(id: approval.id, decision: decision))
+    }
+
+    func answer(_ approval: Approval, option: ApprovalOption) async {
+        logSend(approval.agentId, .option)
+        await send(approval, approval.optionRequest(option.key))
+    }
+
+    private func logSend(_ agentId: String, _ trigger: SendTrigger) {
+        let ms = RowState.shared.msSinceExpanded(agentId).map(String.init) ?? "-"
+        Store.sendLog.info("send agent=\(agentId, privacy: .public) trigger=\(trigger.rawValue, privacy: .public) msSinceExpanded=\(ms, privacy: .public)")
+    }
+
+    private func send(_ approval: Approval, _ body: ApproveRequest) async {
         lastErrorCode = nil
         guard !approval.isCommitOrPush else {
             lastErrorCode = "grant_in_terminal"
@@ -293,7 +317,7 @@ final class Store: ObservableObject {
             return
         }
         do {
-            _ = try await client.approve(approval.id, decision, option: option)
+            _ = try await client.approve(body)
             queue.remove(approval.id)
         } catch let e as ClientError where e.code == "stale" {
             _ = fail(e)
@@ -359,6 +383,7 @@ final class Store: ObservableObject {
             chatMessages.append(ChatMessage(role: .assistant, text: t("supervise.expired")))
             return
         }
+        if !cancel { logSend(p.confirmId, .supervise) }
         chatBusy = true
         chatReaction = .thinking
         lastErrorCode = nil
@@ -402,6 +427,14 @@ final class Store: ObservableObject {
             notice = t("supervise.sentTo", ["names": names.joined(separator: ", ")])
         }
         chatReaction = .done
+        let failed = r.results.filter { !$0.ok && $0.error != "grant_in_terminal" }.map { res in
+            agents.first { $0.id == res.agentId }.map { $0.codename ?? $0.name }
+                ?? r.targets.first { $0.agentId == res.agentId }?.name ?? res.agentId
+        }
+        if !failed.isEmpty {
+            let msg = t("supervise.failedFor", ["names": failed.joined(separator: ", ")])
+            notice = notice.map { "\($0) \(msg)" } ?? msg
+        }
         play(r.results.contains { !$0.ok } ? .error : .pop)
     }
 

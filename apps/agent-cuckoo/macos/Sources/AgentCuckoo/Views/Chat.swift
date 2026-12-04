@@ -8,6 +8,7 @@ struct ChatView: View {
     @ObservedObject var store: Store
     @ObservedObject var settings: Settings
     @ObservedObject var model: IslandModel
+    @ObservedObject var board: BoardModel
     var voice: VoiceWake?
     var close: () -> Void = {}
     @State private var text = ""
@@ -16,7 +17,7 @@ struct ChatView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            MascotView(reaction: store.chatReaction, size: 44).frame(width: 84, height: 60)
+            MascotView(reaction: store.chatReaction == .done ? mainMood(store: store, board: board) : store.chatReaction, size: 44).frame(width: 84, height: 60)
             VStack(alignment: .leading, spacing: 6) {
                 history
                 if let e = store.chatError {

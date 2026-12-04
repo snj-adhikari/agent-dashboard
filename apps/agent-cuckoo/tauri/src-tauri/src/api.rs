@@ -4,7 +4,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::time::Duration;
 
-const GETS: [&str; 5] = ["state", "usage", "clis", "side", "recap"];
+const GETS: [&str; 6] = ["state", "usage", "clis", "side", "recap", "demerits"];
 const POSTS: [&str; 12] = ["say", "approve", "focus", "launch", "chat", "chat/end", "side/action", "side/settings", "notes", "supervise", "supervise/confirm", "stop"];
 pub const SIDE_IDS: [&str; 14] = ["mail", "whatsapp", "music", "crypto", "github", "vercel", "stripe", "n8n", "resend", "notion", "calcom", "recap", "notes", "phone"];
 const CHAT_TIMEOUT: Duration = Duration::from_secs(125);

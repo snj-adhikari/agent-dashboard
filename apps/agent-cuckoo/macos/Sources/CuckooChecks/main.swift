@@ -219,24 +219,55 @@ do {
 do {
     var held = true
     let (m, s) = fsmRig { $0.isHeldOpen = { held } }
-    m.send(.alert); s.advance(100)
-    check(m.mode == .home, "fsmHeldOpen approval keeps home")
+    m.send(.click); s.advance(100)
+    check(m.mode == .home, "fsmHeldOpen holds home")
     held = false; s.advance(15)
     check(m.mode == .compact, "fsmHeldOpen released folds")
 }
-do {
-    let (m, s) = fsmRig()
-    m.send(.hoverEnter); m.send(.finished); m.send(.hoverExit); s.advance(5.1)
-    check(m.mode == .home, "fsmFinishedPins open for 5.2 s")
-    s.advance(0.15)
-    check(m.mode == .compact, "fsmFinishedPins folds after 5.2 s")
+for ev in [IslandEvent.alert, .finished] {
+    for start in 0..<3 {
+        let (m, s) = fsmRig()
+        var transitions: [String] = []
+        var attention: [Bool] = []
+        if start >= 1 { m.send(.activity) }
+        if start == 2 { m.send(.hoverEnter); m.send(.hoverExit) }
+        m.openOnHover = true
+        m.onTransition = { transitions.append("\($0.rawValue)>\($1.rawValue)") }
+        m.onAttention = { attention.append($0) }
+        m.send(ev); s.advance(1000)
+        let tag = "\(ev) from start \(start)"
+        check(m.mode != .home && !transitions.contains { $0.hasSuffix(">home") }, "fsmAttention \(tag) never expands")
+        check(m.attention && attention == [true], "fsmAttention \(tag) raises the indicator once")
+        m.send(ev)
+        check(attention == [true] && m.mode != .home, "fsmAttention \(tag) repeat is a no-op")
+        check(transitions.allSatisfy { $0.hasSuffix(">compact") } && transitions.count <= 1, "fsmAttention \(tag) only reveals compact")
+        m.send(.click)
+        check(m.mode == .home && !m.attention && attention == [true, false], "fsmAttention \(tag) click expands and clears the indicator")
+    }
 }
 do {
-    let (m, _) = fsmRig()
-    m.send(.alert)
-    check(m.mode == .home, "fsmAlertForceExpand from hidden")
-    let (c, _) = fsmRig(); c.send(.activity); c.send(.alert)
-    check(c.mode == .home, "fsmAlertForceExpand from compact")
+    let (m, s) = fsmRig { $0.openOnHover = true }
+    m.send(.alert); s.advance(10)
+    check(m.mode == .compact, "fsmAttention open-on-hover event alone stays compact")
+    m.send(.hoverEnter)
+    check(m.mode == .home, "fsmAttention open-on-hover still works for a real pointer")
+}
+do {
+    let (m, _) = fsmRig(); m.send(.alert); m.send(.close)
+    check(!m.attention && m.mode == .hidden, "fsmAttention close dismisses the indicator")
+    let (h, s) = fsmRig(); h.send(.alert); s.advance(1000)
+    check(h.mode == .compact && h.attention, "fsmAttention keeps compact visible while unseen")
+}
+do {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("AgentCuckoo")
+    let banned = ["CGWarpMouseCursorPosition", "CGDisplayMoveCursorToPoint", "CGAssociateMouseAndMouseCursorPosition", "requestUserAttention",
+                  "NSApp.activate", "NSRunningApplication.current.activate", "ignoringOtherApps", "moveToActiveSpace", "makeKeyAndOrderFront"]
+    var hits: [String] = []
+    for case let f as URL in FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)! where f.pathExtension == "swift" {
+        let text = (try? String(contentsOf: f)) ?? ""
+        hits += banned.filter { text.contains($0) }.map { "\(f.lastPathComponent):\($0)" }
+    }
+    check(hits.isEmpty, "noActivationApis \(hits)")
 }
 do {
     let (m, s) = fsmRig()
@@ -290,6 +321,23 @@ let two = Approval(id: "t", agentId: "x", options: [ApprovalOption(key: "1", lab
 check(two.decisions == [.allow, .deny], "2 options no always")
 check(Approval(id: "g", agentId: "x", command: "git  push origin x", receivedAt: 0).isCommitOrPush, "git push flagged")
 check(!Approval(id: "g", agentId: "x", command: "git status", receivedAt: 0).isCommitOrPush, "git status not flagged")
+check(Approval.isGitGrant("git -C /repo commit -m x") && Approval.isGitGrant("cd a && git\n push") && !Approval.isGitGrant("git status; echo commit")
+      && !Approval.isGitGrant("npm run push"), "isGitGrant mirrors server GIT_GRANT")
+do {
+    let opts = [ApprovalOption(key: "1", label: "3000"), ApprovalOption(key: "2", label: "8080"), ApprovalOption(key: "3", label: "Let me pick")]
+    let q = Approval(id: "o", agentId: "otter", tool: "AskUserQuestion", command: "Which port?", options: opts, receivedAt: 0, screenHash: "h1", kind: .question)
+    check(q.optionButtons.map(\.label) == ["3000", "8080", "Let me pick"], "optionButtons maps options to labels")
+    let body = String(data: (try? JSONEncoder().encode(q.optionRequest("2"))) ?? Data(), encoding: .utf8) ?? ""
+    let obj = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: String] ?? [:]
+    check(obj == ["id": "o", "option": "2", "screenHash": "h1"], "optionRequest body is exactly id, option, screenHash")
+    let git = Approval(id: "g", agentId: "x", command: "git commit -m x", options: opts, receivedAt: 0, screenHash: "h")
+    check(git.optionButtons.isEmpty, "git grant has no option buttons")
+    check(Approval(id: "a", agentId: "x", tool: "ask", options: opts, receivedAt: 0).optionButtons.isEmpty, "ask tool keeps Approve/Deny")
+    let live = Agent(id: "x", name: "x", state: .waiting, space: "s")
+    let rc = RowControls.of(live, pending: q)
+    check(rc.options.count == 3 && !rc.actions.contains(.approve) && rc.optionsEnabled, "rowControls option buttons replace approve/deny")
+    check(RowControls.of(Agent(id: "x", name: "x", state: .waiting, space: "s", canSend: false), pending: q).optionsEnabled == false, "rowControls options disabled read-only")
+}
 
 check(AgentState.allCases.map(StateEmoji.name) == ["working", "waiting", "done", "thinking"], "state emoji map")
 check(StateEmoji.offline == "sleeping", "offline emoji")
@@ -429,7 +477,7 @@ do {
     let (c, _) = fsmRig(); c.send(.click); c.send(.voiceWoke); c.send(.close)
     check(!c.listening && c.mode == .compact, "fsmListening close folds to compact")
     let (a, _) = fsmRig(); a.send(.voiceWoke); a.send(.alert)
-    check(!a.listening && a.mode == .home, "fsmListening alert wins")
+    check(a.listening && a.mode == .compact && a.attention, "fsmListening alert never opens")
 }
 check(Blink.next(listening: true, random: 0) == 3.0 && Blink.next(listening: true, random: 1) == 4.5, "blinkListening 3.0-4.5 s")
 check(Blink.next(listening: false, random: 0) == 2.2 && abs(Blink.next(listening: false, random: 1) - 5.4) < 1e-9, "blinkNormal 2.2-5.4 s")
@@ -492,14 +540,12 @@ do {
     check(d.poke(now: 6) == .annoyed, "desktopPoke counts restart after dizzy")
 }
 do {
-    var d = DesktopMascotLogic(now: 0)
-    check(d.update(alertPending: true, now: 1) == .toIsland && d.atIsland, "desktopReturn flies to island on alert")
-    check(d.update(alertPending: true, now: 2) == .stay, "desktopReturn stays while waiting")
-    check(d.update(alertPending: false, now: 3) == .stay && d.update(alertPending: false, now: 3.5) == .stay, "desktopReturn waits 0.6 s")
-    check(d.update(alertPending: true, now: 3.55) == .stay && d.update(alertPending: false, now: 3.6) == .stay
-          && d.update(alertPending: false, now: 4.1) == .stay, "desktopReturn new alert restarts delay")
-    check(d.update(alertPending: false, now: 4.2) == .toDesktop && !d.atIsland, "desktopReturn back after 0.6 s clear")
-    check(d.update(alertPending: false, now: 9) == .stay, "desktopReturn idle on desktop")
+    let src = (try? String(contentsOfFile: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("AgentCuckoo/DesktopMascot.swift").path, encoding: .utf8)) ?? ""
+    let tick = src.components(separatedBy: "private func tick()").dropFirst().first?.components(separatedBy: "private func poke()").first ?? ""
+    check(!tick.isEmpty && !tick.contains("fly") && !tick.contains("setFrame") && !tick.contains("orderFront") && !tick.contains("restorePosition"),
+          "desktopMascot approval events never move or raise the panel")
+    check(src.components(separatedBy: "orderFrontRegardless").count == 2, "desktopMascot raises only at launch-time show")
 }
 do {
     let d = DesktopMascotLogic(now: 0)
@@ -662,6 +708,41 @@ do {
     let readOnly = RowControls.of(ro, pending: ask)
     check(RowControls.Action.allCases.allSatisfy { !readOnly.enabled($0) } && readOnly.reason == "row.readOnly"
           && readOnly.actions.count == 5, "rowControls canSend false shows controls disabled with reason")
+}
+
+do {
+    let snap = DemeritsSnapshot(agents: [DemeritsAgent(agent: "otter", balance: 1240, week: 5), DemeritsAgent(agent: "heron", balance: 980, week: -3)],
+                                pool: DemeritsPool(balance: 5120, week: 0))
+    let up = Agent(id: "a", name: "x", codename: "OTTER", state: .working, space: "s")
+    check(Points.for(agent: up, snapshot: snap)?.text == "1240 pts", "points case-insensitive join")
+    check(Points.for(agent: up, snapshot: snap)?.title.contains("+5") == true, "points week plus sign")
+    check(Points.for(agent: Agent(id: "b", name: "x", codename: "heron", state: .working, space: "s"), snapshot: snap)?.title.contains("-3") == true, "points week minus sign")
+    check(Points.for(agent: Agent(id: "c", name: "otter", state: .working, space: "s"), snapshot: snap) == nil, "points no codename no badge")
+    check(Points.for(agent: up, snapshot: nil) == nil && Points.for(agent: up, snapshot: DemeritsSnapshot(ok: false)) == nil, "points nil and not-ok snapshot")
+    check(Points.for(agent: Agent(id: "d", name: "x", codename: "lynx", state: .working, space: "s"), snapshot: snap) == nil, "points unmatched codename")
+    check(Points.signed(0) == "0" && Points.signed(7) == "+7", "points signed formatter")
+    check(Points.pool(snap)?.text == "5120 pts" && Points.pool(nil) == nil, "points pool pill")
+    let json = Data(#"{"ok":true,"source":"s","agents":[{"agent":"otter","rank":1,"balance":9,"week":2,"xp":1,"level":1,"biased":false}],"pool":{"balance":9,"week":2},"events":[]}"#.utf8)
+    check((try? JSONDecoder().decode(DemeritsSnapshot.self, from: json))?.agents.first?.balance == 9, "points decode")
+    check((try? JSONDecoder().decode(DemeritsSnapshot.self, from: Data(#"{"ok":false,"error":"x"}"#.utf8)))?.ok == false, "points decode error shape")
+}
+
+do {
+    var r = ExpandedRow()
+    r.toggle("a")
+    check(r.id == "a", "expandedRow toggle opens")
+    r.islandChanged(to: .home)
+    check(r.id == "a", "expandedRow survives while island is open")
+    r.islandChanged(to: .compact)
+    check(r.id == nil, "expandedRow cleared when island closes to compact")
+    r.toggle("a"); r.islandChanged(to: .hidden)
+    check(r.id == nil, "expandedRow cleared when island hides")
+    r.toggle("b"); r.tabChanged()
+    check(r.id == nil, "expandedRow cleared on tab switch")
+    r.toggle("c"); r.prune(keeping: ["d"])
+    check(r.id == nil, "expandedRow pruned when agent is gone")
+    r.toggle("c"); r.toggle("c")
+    check(r.id == nil, "expandedRow second toggle collapses")
 }
 
 print("CuckooChecks: \(passes) passed, \(failures) failed")

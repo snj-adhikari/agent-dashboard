@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
-import { getCurrentWindow, PhysicalPosition } from '@tauri-apps/api/window';
-import { DesktopMascotLogic, FLY_MS, SIZE, type Place } from './desktopMascotLogic';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { DesktopMascotLogic, SIZE } from './desktopMascotLogic';
 import { prefersReducedMotion } from './motion';
 import { resolveOutfit, wearsOutfit, type Outfit } from './outfit';
 import type { CuckooState } from './types';
@@ -13,15 +13,12 @@ const POLL_MS = 2_000;
 const DRAG_PX = 4;
 
 /** Pose for the floating mascot from the logic state. */
-export function desktopPose(l: Pick<DesktopMascotLogic, 'dizzy' | 'surprised'>, place: Place, asleep: boolean): MascotPose {
+export function desktopPose(l: Pick<DesktopMascotLogic, 'dizzy' | 'surprised' | 'waiting'>, asleep: boolean): MascotPose {
   if (l.dizzy) return 'dizzy';
   if (l.surprised) return 'surprised';
-  if (place === 'island') return 'waiting';
+  if (l.waiting) return 'waiting';
   return asleep ? 'sleepy' : 'idle';
 }
-
-/** Top-centre of the screen in physical pixels, where the island sits. */
-export const islandSpot = (screenW: number, dpr: number): { x: number; y: number } => ({ x: Math.round(((screenW - SIZE) / 2) * dpr), y: 0 });
 
 export const outfitShown = (): boolean => wearsOutfit('desktop');
 
@@ -54,10 +51,7 @@ function boot(): void {
   };
 
   let pose: MascotPose | null = null;
-  let place: Place = 'desktop';
-  let home: PhysicalPosition | null = null;
   let pointer = Infinity;
-  let flying = 0;
 
   const setPose = (p: MascotPose) => {
     if (p === pose) return;
@@ -65,38 +59,8 @@ function boot(): void {
     img.src = poseSrc(p);
   };
 
-  const fly = async (to: PhysicalPosition) => {
-    const id = ++flying;
-    const from = await win.outerPosition();
-    if (prefersReducedMotion()) return void win.setPosition(to);
-    const t0 = performance.now();
-    const step = (t: number) => {
-      if (id !== flying) return;
-      const k = Math.min(1, (t - t0) / FLY_MS);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      void win.setPosition(new PhysicalPosition(Math.round(from.x + (to.x - from.x) * e), Math.round(from.y + (to.y - from.y) * e)));
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-
-  const flyHome = () => {
-    if (home) void fly(home);
-  };
-
   const frame = () => {
-    const next = logic.place();
-    if (next !== place) {
-      if (next === 'island') {
-        void win.outerPosition().then((p) => {
-          home = p;
-          const s = islandSpot(screen.width, devicePixelRatio);
-          void fly(new PhysicalPosition(s.x, s.y));
-        });
-      } else flyHome();
-      place = next;
-    }
-    setPose(desktopPose(logic, place, logic.asleep(pointer)));
+    setPose(desktopPose(logic, logic.asleep(pointer)));
     window.setTimeout(frame, 1000 / logic.fps(pointer));
   };
 
@@ -123,7 +87,6 @@ function boot(): void {
     logic.activity();
     if (down && e.buttons === 1 && Math.hypot(e.screenX - down.x, e.screenY - down.y) > DRAG_PX) {
       down = null;
-      flying++;
       void win.startDragging();
     }
   });
@@ -138,10 +101,6 @@ function boot(): void {
     root.classList.remove('poke');
     void root.offsetWidth;
     root.classList.add('poke');
-  });
-  root.addEventListener('dblclick', () => {
-    logic.activity();
-    flyHome();
   });
 
   setPose('idle');

@@ -34,7 +34,7 @@ impl Default for Settings {
         Self {
             monitor_url: DEFAULT_URL.into(),
             token: None,
-            sounds: true,
+            sounds: false,
             recents: Vec::new(),
             open_on_hover: false,
             volume: DEFAULT_VOLUME,

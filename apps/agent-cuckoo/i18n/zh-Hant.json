@@ -370,6 +370,7 @@
   "guide.control.body": "傳送給多個代理程式、核准或拒絕時，會等你點按確認後才執行。點按工作階段列可回覆、繼續、核准或停止。",
   "guide.keys.title": "快速鍵",
   "guide.keys.body": "開啟全域快速鍵後，{openChat} 開啟聊天。Enter 傳送，Shift-Enter 換行，Esc 關閉。",
+  "guide.keys.bodyOff": "Enter 傳送，Shift-Enter 換行，Esc 關閉。",
   "settings.showGuide": "顯示指南",
   "supervise.placeholder": "向代理程式提問或下指令…",
   "supervise.confirm": "確認",
@@ -378,6 +379,7 @@
   "supervise.expired": "此要求已過期，請重新傳送。",
   "supervise.sentTo": "已傳送給 {names}",
   "supervise.answerInTerminal": "請在終端機中回答 commit/push",
+  "supervise.failedFor": "{names} 未完成",
   "supervise.replyFrom": "來自 {name} 的回覆",
   "supervise.askFrom": "{name} 提問",
   "supervise.answer": "回答",
@@ -392,5 +394,9 @@
   "card.expand": "展開卡片",
   "card.collapse": "收合卡片",
   "island.expand": "展開動態島",
-  "island.collapse": "收合動態島"
+  "island.collapse": "收合動態島",
+  "points.pill": "{points} 分",
+  "points.title": "本週團隊積分：{week}",
+  "points.agent": "{points} 分",
+  "points.agentTitle": "{name}：{points} 分，本週 {week}"
 }

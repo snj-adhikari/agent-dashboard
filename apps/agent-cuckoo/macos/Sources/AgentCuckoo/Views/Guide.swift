@@ -9,6 +9,11 @@ struct GuideView: View {
 
     static let openChatLabel = "⌃⌥C"
 
+    private var body_: String {
+        if gate.key == "keys", !UserDefaults.standard.bool(forKey: "captureShortcuts") { return t("guide.keys.bodyOff") }
+        return t("guide.\(gate.key).body", ["openChat": Self.openChatLabel])
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -23,7 +28,7 @@ struct GuideView: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(t("guide.\(gate.key).title")).font(.system(size: 16, weight: .semibold))
-                Text(t("guide.\(gate.key).body", ["openChat": Self.openChatLabel]))
+                Text(body_)
                     .font(.system(size: 12.5)).foregroundColor(Color(hex: "#C9CDD4"))
                     .fixedSize(horizontal: false, vertical: true)
             }

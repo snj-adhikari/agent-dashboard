@@ -160,15 +160,6 @@ struct ApprovalCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(kind == .question ? 0 : 0.06)))
                     .cardToggle(cardId, reduceMotion: reduceMotion)
-                if kind == .question && !approval.options.isEmpty {
-                    Flow {
-                        ForEach(approval.options, id: \.key) { o in
-                            Text(o.label).font(.system(size: 10)).lineLimit(2)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(Capsule().fill(Color.white.opacity(0.08)))
-                        }
-                    }
-                }
                 buttons
             }
         }
@@ -188,6 +179,10 @@ struct ApprovalCard: View {
         Flow(spacing: 6) {
             if inTerminal || approval.isCommitOrPush {
                 CardButton(title: t("approval.replyInTerminal"), primary: true) { if let a = agent { Task { await store.focus(a) } } }
+            } else if !approval.optionButtons.isEmpty {
+                ForEach(approval.optionButtons, id: \.key) { o in
+                    CardButton(title: o.label, primary: o.key == approval.optionButtons.first?.key) { pick(o) }.disabled(sending)
+                }
             } else {
                 ForEach(order, id: \.self) { d in
                     CardButton(title: title(d), primary: d == .allow) { answer(d) }.disabled(sending)
@@ -213,11 +208,15 @@ struct ApprovalCard: View {
         }
     }
 
-    private func answer(_ d: Decision) {
+    private func answer(_ d: Decision) { send { await store.answer(approval, d) } }
+
+    private func pick(_ o: ApprovalOption) { send { await store.answer(approval, option: o) } }
+
+    private func send(_ go: @escaping () async -> Void) {
         let id = approval.id
         sending = true
         Task {
-            await store.answer(approval, d)
+            await go()
             sending = false
             if store.queue.items.contains(where: { $0.id == id }), store.notice == t("common.answerInTerminal") {
                 inTerminal = true

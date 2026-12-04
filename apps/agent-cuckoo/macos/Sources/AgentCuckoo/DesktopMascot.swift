@@ -135,7 +135,7 @@ final class DesktopMascotController {
         } else if !enabled && timer != nil {
             timer?.invalidate()
             timer = nil
-            fly(to: islandOrigin, hideAfter: true)
+            fly(to: islandOrigin)
         }
     }
 
@@ -152,16 +152,12 @@ final class DesktopMascotController {
         let mouse = NSEvent.mouseLocation
         let f = panel.frame
         let distance = hypot(mouse.x - f.midX, mouse.y - f.midY)
-        switch logic.update(alertPending: !store.queue.items.isEmpty, now: t) {
-        case .toIsland: flyToIsland()
-        case .toDesktop: flyBack()
-        case .stay: break
-        }
+        if !store.queue.items.isEmpty { logic.lastActivity = t }
         model.reaction = mood()
         model.musicPlaying = store.music?.playing == true
         model.asleep = logic.asleep(now: t, pointerDistance: distance)
         if model.forced == .dizzy && !logic.isDizzy(now: t) { model.forced = nil }
-        panel.ignoresMouseEvents = logic.atIsland || !bodyContains(mouse)
+        panel.ignoresMouseEvents = !bodyContains(mouse)
         let fps = logic.fps(now: t, pointerDistance: distance)
         if let timer, abs(timer.timeInterval - 1 / fps) > 0.001 { schedule(fps) }
     }
@@ -186,32 +182,16 @@ final class DesktopMascotController {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
-    private func flyToIsland() {
-        show(.surprised, for: DesktopMascotLogic.surprisedFor)
-        let delay = reduceMotion ? 0 : DesktopMascotLogic.surprisedFor
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self, self.logic.atIsland else { return }
-            self.fly(to: self.islandOrigin, hideAfter: true)
-        }
-    }
-
-    private func flyBack() {
-        restorePosition(at: islandOrigin)
-        panel.alphaValue = reduceMotion ? 1 : 0
-        panel.orderFrontRegardless()
-        fly(to: savedOrigin, hideAfter: false)
-    }
-
     /** Eased flight of the panel; under Reduce Motion it only fades in place. */
-    private func fly(to origin: CGPoint, hideAfter: Bool) {
+    private func fly(to origin: CGPoint) {
         let target = CGRect(origin: origin, size: panel.frame.size)
         NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = hideAfter ? DesktopMascotLogic.flyFor : DesktopMascotLogic.flyFor + DesktopMascotLogic.landSpring
-            ctx.timingFunction = CAMediaTimingFunction(name: hideAfter ? .easeIn : .easeOut)
+            ctx.duration = DesktopMascotLogic.flyFor
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
             if !reduceMotion { panel.animator().setFrame(target, display: true) }
-            panel.animator().alphaValue = hideAfter ? 0 : 1
+            panel.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
-            guard let self, hideAfter else { return }
+            guard let self else { return }
             MainActor.assumeIsolated {
                 self.panel.orderOut(nil)
                 self.panel.setFrameOrigin(self.savedOrigin)
@@ -234,10 +214,7 @@ final class DesktopMascotController {
         return DesktopMascotLogic.restore(CGPoint(x: x, y: y), visible: visibleFrame)
     }
 
-    private func restorePosition(at origin: CGPoint? = nil) {
-        guard !logic.atIsland || origin != nil else { return }
-        panel.setFrameOrigin(origin ?? savedOrigin)
-    }
+    private func restorePosition() { panel.setFrameOrigin(savedOrigin) }
 
     private func savePosition() {
         let p = DesktopMascotLogic.restore(panel.frame.origin, visible: visibleFrame)

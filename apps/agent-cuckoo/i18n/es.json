@@ -370,6 +370,7 @@
   "guide.control.body": "Enviar a varios agentes, aprobar o denegar espera a que pulses Confirmar. Haz clic en una fila de sesión para responder, continuar, aprobar o detener.",
   "guide.keys.title": "Atajos",
   "guide.keys.body": "{openChat} abre Chat cuando los atajos globales están activados. Intro envía, Mayús-Intro añade una línea, Esc cierra.",
+  "guide.keys.bodyOff": "Intro envía, Mayús-Intro añade una línea, Esc cierra.",
   "settings.showGuide": "Mostrar guía",
   "supervise.placeholder": "Pregunta o indica algo a tus agentes…",
   "supervise.confirm": "Confirmar",
@@ -378,6 +379,7 @@
   "supervise.expired": "Esta solicitud ha caducado. Envíala de nuevo.",
   "supervise.sentTo": "Enviado a {names}",
   "supervise.answerInTerminal": "Responde commit/push en la terminal",
+  "supervise.failedFor": "No completado para {names}",
   "supervise.replyFrom": "Respuesta de {name}",
   "supervise.askFrom": "{name} pregunta",
   "supervise.answer": "Responder",
@@ -392,5 +394,9 @@
   "card.expand": "Expandir tarjeta",
   "card.collapse": "Contraer tarjeta",
   "island.expand": "Expandir isla",
-  "island.collapse": "Contraer isla"
+  "island.collapse": "Contraer isla",
+  "points.pill": "{points} pts",
+  "points.title": "Puntos del equipo esta semana: {week}",
+  "points.agent": "{points} pts",
+  "points.agentTitle": "{name}: {points} puntos, {week} esta semana"
 }

@@ -92,3 +92,6 @@ export interface StopResponse { ok: true; relayKey: string }
 export type Decision = 'allow' | 'always' | 'deny';
 
 export interface ApiError { kind: 'offline' | 'http' | 'no_token'; status: number; error: string; message: string }
+
+export interface DemeritsAgent { agent: string; rank: number; balance: number; week: number; xp: number; level: number; biased: boolean }
+export type DemeritsSnapshot = { ok: true; source: string; agents: DemeritsAgent[]; pool: { balance: number; week: number }; events: unknown[] } | { ok: false; error: string };

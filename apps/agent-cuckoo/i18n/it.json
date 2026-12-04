@@ -370,6 +370,7 @@
   "guide.control.body": "Inviare a più agenti, approvare o negare attende finché premi Conferma. Fai clic su una riga di sessione per rispondere, continuare, approvare o fermare.",
   "guide.keys.title": "Scorciatoie",
   "guide.keys.body": "{openChat} apre Chat quando le scorciatoie globali sono attive. Invio invia, Maiusc-Invio aggiunge una riga, Esc chiude.",
+  "guide.keys.bodyOff": "Invio invia, Maiusc-Invio aggiunge una riga, Esc chiude.",
   "settings.showGuide": "Mostra guida",
   "supervise.placeholder": "Chiedi o indica qualcosa ai tuoi agenti…",
   "supervise.confirm": "Conferma",
@@ -378,6 +379,7 @@
   "supervise.expired": "Questa richiesta è scaduta. Inviala di nuovo.",
   "supervise.sentTo": "Inviato a {names}",
   "supervise.answerInTerminal": "Rispondi a commit/push nel terminale",
+  "supervise.failedFor": "Non eseguito per {names}",
   "supervise.replyFrom": "Risposta da {name}",
   "supervise.askFrom": "{name} chiede",
   "supervise.answer": "Rispondi",
@@ -392,5 +394,9 @@
   "card.expand": "Espandi scheda",
   "card.collapse": "Comprimi scheda",
   "island.expand": "Espandi isola",
-  "island.collapse": "Comprimi isola"
+  "island.collapse": "Comprimi isola",
+  "points.pill": "{points} pt",
+  "points.title": "Punti del team questa settimana: {week}",
+  "points.agent": "{points} pt",
+  "points.agentTitle": "{name}: {points} punti, {week} questa settimana"
 }

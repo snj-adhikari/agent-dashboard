@@ -41,6 +41,7 @@ interface Held {
   targets: SuperviseResponse['targets']
 }
 const held = new Map<string, Held>()
+export const heldSize = (): number => held.size
 
 const nameOf = (a: Agent): string => a.codename || a.name
 
@@ -178,6 +179,7 @@ export async function supervise(body: Body, ops: SuperviseOps): Promise<Supervis
   if (!text) throw new CuckooError('bad_request', 'text is required')
   if (text.length > MAX_TEXT) throw new CuckooError('bad_request', 'text is too long')
   const conversationId = conversationOf(body.conversationId)
+  sweep(superviseDeps.now())
   const b = await board()
   const plan = parsePlan(await superviseDeps.headless(buildPrompt(b, text), { allowedTools: [] }), b)
   const base = { ok: true as const, conversationId, intent: plan.intent, pending: null, results: [] }

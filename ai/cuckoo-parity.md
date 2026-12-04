@@ -102,7 +102,7 @@ Working doc, not source. Rows follow `ai/factory/coucou-map.md` checklists; stat
 | Provider and model chip | partial (CLI chip with picker; no model list) | mac/Views/Chat.swift | mac-chat-greeting |
 | Subscription-CLI mode, sandboxed | partial (claude only; stdin, no credential reads; other CLIs show badge only) | src/services/cuckoo/chat.ts; clis.ts | tauri-chat |
 | Context chip from drop or capture | done | mac/Views/Drop.swift; tauri/views/drop.ts | tauri-drop |
-| Mascot reactions while chatting | partial (thinking, happy, error; no proud or surprised) | core/Reaction.swift | n/c |
+| Mascot reactions while chatting | partial (thinking, happy, error; no proud or surprised). Chat tab mascot now follows mainMood: macOS verified via stub; Tauri not run | core/Reaction.swift; mac/Views/Mascot.swift | n/c |
 | Searching view | missing | none | n/c |
 | Chat hotkey and send shortcuts | missing | none | n/c |
 | Greeting bubble | done (new design: time-of-day greeting) | core/Greeting.swift; tauri/greeting.ts | mac-chat-greeting |
@@ -183,7 +183,7 @@ Working doc, not source. Rows follow `ai/factory/coucou-map.md` checklists; stat
 
 | coucou feature | agent-cuckoo status | where (file) | screenshot |
 |---|---|---|---|
-| Launch tab (project, prompt, CLI) | done (installed CLIs only) | mac/Views/Launcher.swift; tauri (launcher view in main.ts) | mac-launcher (local only), tauri-launcher |
+| Launch tab (project, prompt, CLI) | done (installed CLIs only) | mac/Views/Launcher.swift; tauri (launcher view in main.ts) | mac-launcher, tauri-launcher |
 | File drop onto a session | partial (drop view with upload and capture; not onto a specific session) | mac/Views/Drop.swift; tauri/views/drop.ts; src/services/cuckoo/side/upload.ts | tauri-drop |
 
 ## 17. Keyboard shortcuts
@@ -233,10 +233,15 @@ Working doc, not source. Rows follow `ai/factory/coucou-map.md` checklists; stat
 | Main-agent management (list per space, send, replies, sub-agent asks, approvals) | done (asks and approvals need live state to show) | mac/Views/MainAgents.swift; tauri/views/main-agents.ts; src/routes/cuckooActions.ts | tauri-main-agents (local only) |
 | All-sessions view | done | mac/Views/Sessions.swift; tauri/views/sessions.ts | mac-sessions, tauri-sessions (local only) |
 | Host badges, grouped by host then space, MAIN badge, jump-to | done | tauri/views/sessions.ts:10-25; src/services/cuckoo/focus.ts | tauri-sessions (local only) |
-| Per-CLI badges and sign-in detection | done | src/services/cuckoo/clis.ts; mac/Views/Badges.swift | mac-launcher (local only) |
+| Per-CLI badges and sign-in detection | done | src/services/cuckoo/clis.ts; mac/Views/Badges.swift | mac-launcher |
 | Chat through local CLI | partial (claude only) | src/services/cuckoo/chat.ts | tauri-chat |
 | Reduce Motion | done | core/Motion.swift; tauri/motion.ts | n/a |
 | Time-of-day greeting | done (5/12/17/21 boundaries; "Up late?" at night; "Hello!" fallback) | core/Greeting.swift; tauri/greeting.ts | mac-chat-greeting, tauri-chat |
+| Row controls (T36): expand a Sessions / Main agents row for prompt box, Continue, Approve/Deny, Stop, latest reply | macOS verified via stub (expand by click and AXPress, island grows to fit). Tauri: unit tests only, app not run (no cargo) | mac/Views/AgentControls.swift; mac/Views/Sessions.swift; mac/Views/Shell.swift; tauri/views/sessions.ts; tauri/views/main-agents.ts | mac-sessions-expanded, mac-reply-from-island, mac-approval-ask |
+| Reply folding (V17): long replies fold to 3 lines with chevron | macOS verified (state in RowState.replies). Tauri: unit tests only, UI unverified | mac/Views/AgentControls.swift; tauri/views/main-agents.ts | mac-reply-from-island |
+| Guide text when shortcuts are off | macOS verified (shots). Tauri: unit tests and tsc only, UI unverified | mac/Views/Guide.swift; tauri/views/guide.ts; i18n/*.json (guide.keys.bodyOff) | mac-guide-shortcuts-off, mac-guide-shortcuts-on |
+| Partial supervise failure names the failed agents | server check (`cuckooSuperviseCheck`) and code only; UI unverified in macOS and Tauri | src/services/cuckoo/supervise.ts; mac/Store.swift; tauri/main.ts | n/c |
+| Points pill and per-agent badges | macOS verified (shots). Tauri: unit tests only (`points.test.ts`); Rust allowlist change in api.rs uncompiled (no cargo) | core/Points.swift; mac/Views/Badges.swift; tauri/points.ts; tauri/src-tauri/src/api.rs | mac-points |
 
 ## Known differences and risks
 
@@ -249,7 +254,10 @@ Working doc, not source. Rows follow `ai/factory/coucou-map.md` checklists; stat
 - Tauri bundle id changed to `dev.nightwalker.agent-cuckoo.tauri`; Tauri settings from be88741 do not carry over.
 - Recap finishes and errors counts are 0 (no source). Approvals are inferred from relay hashes.
 - Not captured (need live agent state): approval, question, finished, error, chat reply, main agents with asks, sub-agent ask. Before shots (be88741) not captured.
+- Tauri UI for this round (row controls, reply folding, guide text, supervise failure naming, points, chat mascot) is unverified: no cargo on this machine, only tsc and vitest.
+- Stray "continue" POST seen once in the stub during a Sessions click test: mitigated with a 0.6 s settle guard, cause unproven. `soundsOn` default false awaits SNJ.
 - Tauri wardrobe and timer cards clip content at the shot size (tauri-wardrobe, tauri-timer); tracked as a layout follow-up.
 - Screenshots with live board data (agent names, session titles, project names) stay local only.
   - Committed (no live board data): mac-compact, mac-wardrobe, mac-settings, mac-settings-scrolled, mac-timer, mac-mail, mac-messages, mac-services, mac-music, mac-notes, mac-whats-new, mac-chat-greeting, mac-desktop-mascot, mac-portfolio, tauri-compact, tauri-wardrobe, tauri-timer, tauri-drop, tauri-chat, tauri-launcher, tauri-more-menu.
-  - Local only: mac-more-menu (shows agent names eon, fermi and session titles; moved off the committed list after review), mac-expanded, mac-launcher, mac-overview, mac-recap, mac-sessions, tauri-main-agents, tauri-overview, tauri-recap, tauri-sessions.
+  - Committed, stub data only (fictional agent names): mac-approval-ask, mac-sessions-expanded, mac-reply-from-island, mac-launcher, mac-points, mac-guide-shortcuts-on, mac-guide-shortcuts-off.
+  - Local only: mac-more-menu (shows agent names eon, fermi and session titles; moved off the committed list after review), mac-expanded, mac-overview, mac-recap, mac-sessions, tauri-main-agents, tauri-overview, tauri-recap, tauri-sessions.

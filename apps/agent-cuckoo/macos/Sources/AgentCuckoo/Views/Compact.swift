@@ -7,6 +7,7 @@ struct CompactView: View {
     @ObservedObject var board: BoardModel
     @ObservedObject var side: SideRuntime
     let notch: CGFloat
+    let attention: Bool
     @AppStorage(WardrobeKey.outfit) private var outfit = Outfit.auto
     @AppStorage(WardrobeKey.southern) private var southern = true
     private let timer = StoredTimer()
@@ -18,6 +19,7 @@ struct CompactView: View {
             MascotView(reaction: mainMood(store: store, board: board), size: 20, approvalId: store.queue.head?.id,
                        outfit: WardrobeKey.current(outfit, southern: southern),
                        forced: side.listening ? .listening : nil, musicPlaying: store.music?.playing == true)
+                .overlay(alignment: .topTrailing) { badge }
                 .frame(maxWidth: .infinity)
                 .contextMenu { wardrobeMenu }
             Spacer().frame(width: notch)
@@ -42,6 +44,16 @@ struct CompactView: View {
             .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 6)
+    }
+
+    @ViewBuilder private var badge: some View {
+        let n = store.queue.items.count
+        if n > 0 {
+            Text("\(n)").font(.system(size: 8, weight: .heavy)).foregroundColor(.black)
+                .frame(minWidth: 11, minHeight: 11).background(Capsule().fill(Color.orange)).offset(x: 14, y: -2)
+        } else if attention {
+            Circle().fill(Color.green).frame(width: 7, height: 7).offset(x: 12, y: -1)
+        }
     }
 
     @ViewBuilder private var wardrobeMenu: some View {

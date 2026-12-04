@@ -9,7 +9,7 @@ import { textHash } from './services/cuckoo/relayLog'
 import { io, polledAgents, rememberAgents } from './services/cuckoo/keys'
 import { repliesFor } from './services/cuckoo/replyParse'
 import { chatDeps, runHeadless } from './services/cuckoo/chat'
-import { superviseDeps } from './services/cuckoo/supervise'
+import { superviseDeps, heldSize } from './services/cuckoo/supervise'
 import { handleCuckooAction } from './routes/cuckooActions'
 import type { Agent } from './services/cuckoo/agents'
 import type { CliInfo } from './services/cuckoo/clis'
@@ -220,6 +220,16 @@ async function main(): Promise<void> {
     const late = await call('supervise/confirm', { confirmId: r.body.pending.confirmId })
     assert.deepStrictEqual([late.status, late.body.error], [409, 'stale'])
     assert.deepStrictEqual(typed(), [])
+  })
+
+  await check('supervise sweeps expired holds on any call', async () => {
+    modelOut = JSON.stringify({ intent: 'send', agentIds: [eon.id, hopper.id], text: 'sweep' })
+    await call('supervise', { text: 'both: sweep' })
+    assert.ok(heldSize() > 0)
+    clock += 120_000
+    modelOut = '{"intent":"status"}'
+    await call('supervise', { text: 'status' })
+    assert.strictEqual(heldSize(), 0)
   })
 
   await check('supervise git grant refused', async () => {

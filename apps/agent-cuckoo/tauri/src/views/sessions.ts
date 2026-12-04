@@ -7,6 +7,7 @@ import { h, icon, type Kit } from './cards';
 import { miniMascot } from './mascot';
 import { sourceLabel } from './overview';
 import { t } from '../i18n';
+import { pointsTag } from '../points';
 
 const HOST: Record<Agent['host'], string> = { herdr: 'herdr', 'herdr-app': 'Herdr', cmux: 'cmux', tmux: 'tmux', bare: '' };
 
@@ -33,6 +34,7 @@ function row(a: Agent, kit: Kit): HTMLElement {
     miniMascot(kit.pose(a), a.colour, kit.stateBadge(a), 16),
     a.isMain && h('span', { class: 'main-badge' }, t('common.main')),
     h('span', { class: 'name' }, a.codename ? t('common.agentWithCodename', { codename: a.codename, name: a.name }) : a.name),
+    pointsTag(a),
     h('span', { class: 'tag' }, kit.badge(`cli-${a.cli ?? ''}`), sourceLabel(a)),
     h('span', { class: 'tag' }, kit.badge(`host-${a.host}`), hostLabel(a)),
     h('span', { class: `status ${a.state}` }, a.state),

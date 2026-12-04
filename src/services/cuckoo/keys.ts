@@ -61,7 +61,7 @@ export async function sendKeys(agent: Agent, keys: string[]): Promise<void> {
   const a = addressOf(agent)
   if (a.host === 'herdr') await herdrRun(a, ['agent', 'send-keys', a.pane, ...keys])
   else if (a.host === 'herdr-app') await io.run(hcBin(), ['keys', a.pane, ...keys.map((k) => k.toLowerCase())])
-  else if (a.host === 'cmux') for (const k of keys) await io.run('cmux', ['send-key', '--workspace', a.session, k.toLowerCase()])
+  else if (a.host === 'cmux') for (const k of keys) await io.run('cmux', ['send-key', '--workspace', a.session, ...cmuxSurface(a), k.toLowerCase()])
   else for (const k of keys) await io.run('tmux', ['send-keys', '-t', a.session, tmuxKey(k)])
 }
 

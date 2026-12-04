@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { desktopOutfit, desktopPose, islandSpot, outfitShown } from '../desktopMascot';
+import { desktopOutfit, desktopPose, outfitShown } from '../desktopMascot';
 import { DesktopMascotLogic, SURPRISE_MS } from '../desktopMascotLogic';
 import { idle, start } from '../timer';
 import type { Music, RecapResponse } from '../types';
@@ -131,22 +131,21 @@ describe('whats-new schedule', () => {
 });
 
 describe('desktop mascot', () => {
-  it('desktop poke pose sequence and island spot', () => {
+  it('desktop poke pose sequence', () => {
     let now = 0;
     const l = new DesktopMascotLogic(() => now);
-    expect(desktopPose(l, 'desktop', false)).toBe('idle');
+    expect(desktopPose(l, false)).toBe('idle');
     l.poke();
     l.poke();
     l.poke();
-    expect(desktopPose(l, 'desktop', false)).toBe('dizzy');
+    expect(desktopPose(l, false)).toBe('dizzy');
     now = 10_000;
     l.alerts(true);
-    expect(desktopPose(l, l.place(), false)).toBe('surprised');
+    expect(desktopPose(l, false)).toBe('surprised');
     now += SURPRISE_MS;
-    expect(l.place()).toBe('island');
-    expect(desktopPose(l, 'island', false)).toBe('waiting');
-    expect(desktopPose(l, 'desktop', true)).toBe('sleepy');
-    expect(islandSpot(1440, 2)).toEqual({ x: 1320, y: 0 });
+    expect(desktopPose(l, false)).toBe('waiting');
+    l.alerts(false);
+    expect(desktopPose(l, true)).toBe('sleepy');
     expect(outfitShown()).toBe(true);
   });
 });

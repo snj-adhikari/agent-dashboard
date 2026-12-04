@@ -36,6 +36,7 @@ import { poseOf, reaction, type Reaction } from './reaction';
 import { configure as configureSounds, play } from './sounds';
 import type { Agent, Approval, ApiError, Cli, CuckooState, RecapResponse, Reply, SideDataResponse, SideId, SideProvider, SideSettings, UploadResponse, Usage } from './types';
 import { usageLabel, usageLevel } from './usage';
+import { currentPoints, poolPill, setPoints } from './points';
 import { Mascot, miniMascot, type MascotPose } from './views/mascot';
 import { overview, Steps } from './views/overview';
 import { approvalCard, h, icon, type Kit } from './views/cards';
@@ -307,6 +308,7 @@ function header(): HTMLElement {
   const tab = (id: Tab, node: IconNode, label: string) =>
     h('button', { class: ui.tab === id ? 'tab on' : 'tab', title: label, 'aria-label': label, onclick: () => ((ui.tab = id), render()) }, icon(node));
   const c = ui.usage?.claude;
+  const pool = poolPill();
   const sounds = ui.settings?.sounds ?? true;
   return h(
     'header',
@@ -328,6 +330,7 @@ function header(): HTMLElement {
       'div',
       { class: 'tools' },
       ui.tab === 'home' && c && h('span', { class: `usage ${usageLevel(c.fiveHour)}`, title: t('usage.sevenDay', { value: usageLabel(c.sevenDay) }) }, t('usage.fiveHour', { value: usageLabel(c.fiveHour) })),
+      pool && h('span', { class: 'usage points', title: pool.title }, pool.text),
       voice && h('button', { class: fsm.listening ? 'icon on' : 'icon', title: t('tab.holdToTalk'), 'aria-label': t('tab.holdToTalk'), onpointerdown: startVoice, onpointerup: stopVoice, onpointerleave: stopVoice }, icon(Mic)),
       h('button', { class: 'icon', title: t('common.settings'), 'aria-label': t('common.settings'), onclick: () => ((ui.tab = 'settings'), render()) }, icon(Cog)),
       h('button', { class: 'icon', title: sounds ? t('common.mute') : t('common.unmute'), 'aria-label': t('common.sound'), onclick: toggleSound }, icon(sounds ? Volume2 : VolumeX)),
@@ -622,7 +625,7 @@ function content(): HTMLElement {
       close: () => ((ui.tab = 'home'), render()),
     });
   }
-  if (ui.tab === 'guide') return guideView(ui.guidePage, { page: (n) => ((ui.guidePage = n), render()), close: closeGuide });
+  if (ui.tab === 'guide') return guideView(ui.guidePage, { page: (n) => ((ui.guidePage = n), render()), close: closeGuide }, ui.settings?.captureShortcuts);
   if (ui.tab === 'sessions') return sessionsView(agents, kit, { approvals: ui.approvals, replies: ui.replies });
   if (ui.tab === 'mains') return mainsView({ agents, replies: ui.replies, approvals: ui.approvals }, kit, dropApproval);
   if (ui.tab === 'launch') return launchView(ui.clis, ui.settings?.recents ?? [], kit, (dir) => void guarded(() => api.addRecent(dir)).then((s) => s && saveLocal(s)));
@@ -688,7 +691,7 @@ function render(): void {
   root.dataset.mode = fsm.mode;
   document.documentElement.classList.toggle('reduced', ui.reduced);
 
-  const key = JSON.stringify([fsm.mode, ui.tab, ui.sideCard, ui.side, ui.timer, running(ui.timer) ? Math.ceil(now / 1000) : 0, ui.state?.music, ui.upload && [ui.upload.error, ui.upload.done, Math.floor((performance.now() - ui.upload.startedAt) / 100)], ui.dropped?.upload.uploadId, ui.recap?.week, ui.whatsNew.page, ui.whatsNew.stats ? 1 : 0, ui.guidePage, ui.transcript, fsm.listening, api.attachments().length, ui.state?.ts, ui.slots.pills.map((p) => [p.key, p.shown.id, p.urgency]), ui.focusKey, ui.approvals.map((a) => a.id), ui.replies.length, chatMood(), ui.notice, ui.offline, ui.usage, ui.clis.length, ui.settings, cards.rev, r]);
+  const key = JSON.stringify([fsm.mode, ui.tab, ui.sideCard, ui.side, ui.timer, running(ui.timer) ? Math.ceil(now / 1000) : 0, ui.state?.music, ui.upload && [ui.upload.error, ui.upload.done, Math.floor((performance.now() - ui.upload.startedAt) / 100)], ui.dropped?.upload.uploadId, ui.recap?.week, ui.whatsNew.page, ui.whatsNew.stats ? 1 : 0, ui.guidePage, ui.transcript, fsm.listening, api.attachments().length, ui.state?.ts, ui.slots.pills.map((p) => [p.key, p.shown.id, p.urgency]), ui.focusKey, ui.approvals.map((a) => a.id), ui.replies.length, chatMood(), ui.notice, ui.offline, ui.usage, currentPoints(), ui.clis.length, ui.settings, cards.rev, r]);
   if (key === lastKey) return;
   lastKey = key;
 
@@ -747,12 +750,17 @@ async function poll(): Promise<void> {
       fsm.finished();
     } else if (failed) {
       play('error');
-      fsm.reveal();
+      fsm.alert();
     } else if (musicReveal(prevMusic, state.music)) fsm.reveal();
     else if (state.agents.some((a) => a.state === 'working')) fsm.activity();
   } catch (e) {
     ui.offline = api.errorText(e);
   }
+  render();
+}
+
+async function pollPoints(): Promise<void> {
+  setPoints(await api.demerits().catch(() => null));
   render();
 }
 
@@ -820,6 +828,8 @@ async function start(): Promise<void> {
   await slowPoll();
   window.setInterval(poll, POLL_MS);
   window.setInterval(slowPoll, 30_000);
+  window.setInterval(() => void pollPoints(), 60_000);
+  void pollPoints();
   window.setInterval(onTick, TICK_MS);
   scheduleWhatsNew({
     version: ui.about.version,

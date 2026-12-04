@@ -5,10 +5,22 @@ import SwiftUI
 enum MascotArt {
     private static var cache: [String: NSImage] = [:]
 
+    private static let artDir: URL? = {
+        let fm = FileManager.default
+        if let dir = Bundle.main.resourceURL?.appendingPathComponent("mascot"), fm.fileExists(atPath: dir.path) { return dir }
+        var up = Bundle.main.executableURL?.deletingLastPathComponent()
+        while let d = up, d.path != "/" {
+            let dir = d.appendingPathComponent("assets/mascot")
+            if fm.fileExists(atPath: dir.path) { return dir }
+            up = d.deletingLastPathComponent()
+        }
+        return nil
+    }()
+
     /** Bundled pose PNG from Resources/mascot, preferring @2x; nil when the build did not bundle the art. */
     static func image(_ pose: String) -> NSImage? {
         if let hit = cache[pose] { return hit }
-        guard let dir = Bundle.main.resourceURL?.appendingPathComponent("mascot"),
+        guard let dir = artDir,
               let img = NSImage(contentsOf: dir.appendingPathComponent("\(pose)@2x.png"))
                 ?? NSImage(contentsOf: dir.appendingPathComponent("\(pose).png")) else { return nil }
         cache[pose] = img

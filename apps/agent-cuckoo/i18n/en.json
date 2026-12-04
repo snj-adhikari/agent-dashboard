@@ -370,6 +370,7 @@
   "guide.control.body": "Sending to several agents, or approving or denying, waits until you press Confirm. Click a session row to reply, continue, approve or stop.",
   "guide.keys.title": "Shortcuts",
   "guide.keys.body": "{openChat} opens Chat while global shortcuts are on. Enter sends, Shift-Enter adds a line, Esc closes.",
+  "guide.keys.bodyOff": "Enter sends, Shift-Enter adds a line, Esc closes.",
   "settings.showGuide": "Show guide",
   "supervise.placeholder": "Ask or tell your agents…",
   "supervise.confirm": "Confirm",
@@ -378,6 +379,7 @@
   "supervise.expired": "This request expired. Send it again.",
   "supervise.sentTo": "Sent to {names}",
   "supervise.answerInTerminal": "Answer commit/push in the terminal",
+  "supervise.failedFor": "Not done for {names}",
   "supervise.replyFrom": "Reply from {name}",
   "supervise.askFrom": "{name} asks",
   "supervise.answer": "Answer",
@@ -392,5 +394,9 @@
   "card.expand": "Expand card",
   "card.collapse": "Collapse card",
   "island.expand": "Expand island",
-  "island.collapse": "Collapse island"
+  "island.collapse": "Collapse island",
+  "points.pill": "{points} pts",
+  "points.title": "Team points this week: {week}",
+  "points.agent": "{points} pts",
+  "points.agentTitle": "{name}: {points} points, {week} this week"
 }

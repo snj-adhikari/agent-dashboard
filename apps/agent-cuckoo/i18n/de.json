@@ -370,6 +370,7 @@
   "guide.control.body": "Senden an mehrere Agenten, Genehmigen oder Ablehnen wartet, bis du auf Bestätigen drückst. Klicke auf eine Sitzungszeile, um zu antworten, fortzufahren, zu genehmigen oder zu stoppen.",
   "guide.keys.title": "Kurzbefehle",
   "guide.keys.body": "{openChat} öffnet den Chat, wenn globale Kurzbefehle aktiv sind. Enter sendet, Umschalt-Enter fügt eine Zeile ein, Esc schließt.",
+  "guide.keys.bodyOff": "Enter sendet, Umschalt-Enter fügt eine Zeile ein, Esc schließt.",
   "settings.showGuide": "Anleitung zeigen",
   "supervise.placeholder": "Frag oder weise deine Agenten an…",
   "supervise.confirm": "Bestätigen",
@@ -378,6 +379,7 @@
   "supervise.expired": "Diese Anfrage ist abgelaufen. Sende sie erneut.",
   "supervise.sentTo": "Gesendet an {names}",
   "supervise.answerInTerminal": "Commit/Push im Terminal beantworten",
+  "supervise.failedFor": "Nicht erledigt für {names}",
   "supervise.replyFrom": "Antwort von {name}",
   "supervise.askFrom": "{name} fragt",
   "supervise.answer": "Antworten",
@@ -392,5 +394,9 @@
   "card.expand": "Karte aufklappen",
   "card.collapse": "Karte zuklappen",
   "island.expand": "Insel aufklappen",
-  "island.collapse": "Insel zuklappen"
+  "island.collapse": "Insel zuklappen",
+  "points.pill": "{points} Pkt.",
+  "points.title": "Team-Punkte diese Woche: {week}",
+  "points.agent": "{points} Pkt.",
+  "points.agentTitle": "{name}: {points} Punkte, {week} diese Woche"
 }

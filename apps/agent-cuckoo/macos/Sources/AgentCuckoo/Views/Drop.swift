@@ -29,7 +29,7 @@ enum DropPaste {
             store.notice = t("drop.absoluteOnly")
             return false
         }
-        await store.say(text, to: [agent])
+        await store.say(text, to: [agent], trigger: .drop)
         return true
     }
 }

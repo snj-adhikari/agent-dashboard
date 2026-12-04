@@ -370,6 +370,7 @@
   "guide.control.body": "发送给多个智能体、批准或拒绝时，会等你点击确认后才执行。点击会话行可回复、继续、批准或停止。",
   "guide.keys.title": "快捷键",
   "guide.keys.body": "开启全局快捷键后，{openChat} 打开聊天。Enter 发送，Shift-Enter 换行，Esc 关闭。",
+  "guide.keys.bodyOff": "Enter 发送，Shift-Enter 换行，Esc 关闭。",
   "settings.showGuide": "显示指南",
   "supervise.placeholder": "向智能体提问或下指令…",
   "supervise.confirm": "确认",
@@ -378,6 +379,7 @@
   "supervise.expired": "该请求已过期，请重新发送。",
   "supervise.sentTo": "已发送给 {names}",
   "supervise.answerInTerminal": "请在终端中回答 commit/push",
+  "supervise.failedFor": "{names} 未完成",
   "supervise.replyFrom": "来自 {name} 的回复",
   "supervise.askFrom": "{name} 提问",
   "supervise.answer": "回答",
@@ -392,5 +394,9 @@
   "card.expand": "展开卡片",
   "card.collapse": "收起卡片",
   "island.expand": "展开灵动岛",
-  "island.collapse": "收起灵动岛"
+  "island.collapse": "收起灵动岛",
+  "points.pill": "{points} 分",
+  "points.title": "本周团队积分：{week}",
+  "points.agent": "{points} 分",
+  "points.agentTitle": "{name}：{points} 分，本周 {week}"
 }

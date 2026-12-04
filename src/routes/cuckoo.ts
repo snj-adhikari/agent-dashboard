@@ -8,6 +8,7 @@ import { liveSessions } from '../services/hooks/sessions'
 import { claimKey, readClaims, type Claims } from '../services/cuckoo/mainClaims'
 import { claudeUsage } from '../services/cuckoo/usage'
 import { localClis } from '../services/cuckoo/clis'
+import { snapshot as demeritsSnapshot } from '../services/demerits'
 import type { CmuxTab } from '../types'
 import { requireToken } from '../services/cuckoo/token'
 import { io } from '../services/cuckoo/keys'
@@ -92,6 +93,7 @@ export async function handleCuckoo(req: IncomingMessage, res: ServerResponse, ur
       return json(res, { v: 1, ts: Date.now(), agents, approvals, replies, music })
     }
     if (req.method === 'GET' && route === 'usage') return json(res, claudeUsage())
+    if (req.method === 'GET' && route === 'demerits') return json(res, await demeritsSnapshot().catch((e: Error) => ({ ok: false, error: e.message })))
     if (req.method === 'GET' && route === 'clis') return json(res, await localClis())
     sendError(res, 404, 'bad_request', `unknown route ${req.method} ${url.pathname}`)
   } catch (e) {

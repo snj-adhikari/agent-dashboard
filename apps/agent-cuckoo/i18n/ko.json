@@ -370,6 +370,7 @@
   "guide.control.body": "여러 에이전트에게 보내기, 승인, 거부는 확인을 누를 때까지 대기합니다. 세션 행을 클릭하면 답장, 계속, 승인, 중지를 할 수 있습니다.",
   "guide.keys.title": "단축키",
   "guide.keys.body": "전역 단축키가 켜져 있으면 {openChat}로 채팅을 엽니다. Enter는 전송, Shift-Enter는 줄 추가, Esc는 닫기입니다.",
+  "guide.keys.bodyOff": "Enter는 전송, Shift-Enter는 줄 추가, Esc는 닫기입니다.",
   "settings.showGuide": "안내 보기",
   "supervise.placeholder": "에이전트에게 묻거나 지시하세요…",
   "supervise.confirm": "확인",
@@ -378,6 +379,7 @@
   "supervise.expired": "요청이 만료되었습니다. 다시 보내세요.",
   "supervise.sentTo": "{names}에게 보냄",
   "supervise.answerInTerminal": "commit/push는 터미널에서 답하세요",
+  "supervise.failedFor": "{names}에는 실행되지 않았습니다",
   "supervise.replyFrom": "{name}의 답장",
   "supervise.askFrom": "{name}의 질문",
   "supervise.answer": "답하기",
@@ -392,5 +394,9 @@
   "card.expand": "카드 펼치기",
   "card.collapse": "카드 접기",
   "island.expand": "아일랜드 펼치기",
-  "island.collapse": "아일랜드 접기"
+  "island.collapse": "아일랜드 접기",
+  "points.pill": "{points} 점",
+  "points.title": "이번 주 팀 포인트: {week}",
+  "points.agent": "{points} 점",
+  "points.agentTitle": "{name}: {points}점, 이번 주 {week}"
 }

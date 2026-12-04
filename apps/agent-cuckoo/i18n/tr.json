@@ -370,6 +370,7 @@
   "guide.control.body": "Birden çok ajana gönderme, onaylama veya reddetme, Onayla'ya basana kadar bekler. Yanıtlamak, devam etmek, onaylamak veya durdurmak için bir oturum satırına tıklayın.",
   "guide.keys.title": "Kısayollar",
   "guide.keys.body": "Genel kısayollar açıkken {openChat} Sohbet'i açar. Enter gönderir, Shift-Enter satır ekler, Esc kapatır.",
+  "guide.keys.bodyOff": "Enter gönderir, Shift-Enter satır ekler, Esc kapatır.",
   "settings.showGuide": "Rehberi göster",
   "supervise.placeholder": "Ajanlarınıza sorun veya talimat verin…",
   "supervise.confirm": "Onayla",
@@ -378,6 +379,7 @@
   "supervise.expired": "Bu isteğin süresi doldu. Yeniden gönderin.",
   "supervise.sentTo": "Gönderildi: {names}",
   "supervise.answerInTerminal": "Commit/push'u terminalde yanıtlayın",
+  "supervise.failedFor": "{names} için yapılmadı",
   "supervise.replyFrom": "{name} yanıtı",
   "supervise.askFrom": "{name} soruyor",
   "supervise.answer": "Yanıtla",
@@ -392,5 +394,9 @@
   "card.expand": "Kartı genişlet",
   "card.collapse": "Kartı daralt",
   "island.expand": "Adayı genişlet",
-  "island.collapse": "Adayı daralt"
+  "island.collapse": "Adayı daralt",
+  "points.pill": "{points} puan",
+  "points.title": "Bu hafta takım puanı: {week}",
+  "points.agent": "{points} puan",
+  "points.agentTitle": "{name}: {points} puan, bu hafta {week}"
 }

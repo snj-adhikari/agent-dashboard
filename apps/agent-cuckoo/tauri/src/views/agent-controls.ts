@@ -5,7 +5,7 @@ import { CardExpansion, cards, isLong } from '../cardExpansion';
 import { rowControls, type RowAction } from '../rowControls';
 import { play } from '../sounds';
 import type { Agent, Approval, Decision, Reply } from '../types';
-import { h, icon, type Kit } from './cards';
+import { h, hasOptions, icon, isSending, sendOption, type Kit } from './cards';
 import { t } from '../i18n';
 import './agent-controls.css';
 
@@ -106,6 +106,7 @@ export function agentControls(a: Agent, d: RowData, kit: Kit): HTMLElement {
     deny: () => decide(a, ctx, 'deny', kit),
     stop: () => kit.guarded(() => api.stop(a.id), t('common.sent')),
   };
+  const opts = ctx.approval && hasOptions(ctx.approval) ? ctx.approval : null;
   const key = `row:${a.id}`;
   const go = async () => (await send(a, drafts.get(key) ?? '', kit)) && drafts.delete(key);
   const latest = ctx.latest && replyText(ctx.latest, kit);
@@ -130,8 +131,9 @@ export function agentControls(a: Agent, d: RowData, kit: Kit): HTMLElement {
     h(
       'div',
       { class: 'actions ac-actions' },
+      ...(opts ? opts.options.map((o, i) => h('button', { type: 'button', class: i === 0 ? 'primary' : '', disabled: off('approve') || isSending(opts.id), onclick: () => void sendOption(opts, o.key, kit).then(() => kit.render()) }, o.label)) : []),
       ...c.actions
-        .filter((x): x is Exclude<RowAction, 'reply'> => x !== 'reply')
+        .filter((x): x is Exclude<RowAction, 'reply'> => x !== 'reply' && !(opts && (x === 'approve' || x === 'deny')))
         .map((x) => h('button', { type: 'button', class: x === 'approve' ? 'primary' : x === 'stop' ? 'danger' : '', disabled: off(x), onclick: () => void run[x]() }, t(LABEL[x]))),
     ),
     latest && h('div', { class: 'ac-latest' }, h('div', { class: 'ac-latest-head' }, h('span', {}, t('row.latestReply')), latest.toggle), latest.text),

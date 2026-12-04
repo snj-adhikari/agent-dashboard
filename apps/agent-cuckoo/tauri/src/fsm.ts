@@ -1,3 +1,5 @@
+import { nextIslandState } from './islandState';
+
 export type Mode = 'hidden' | 'compact' | 'home';
 
 export interface Timers {
@@ -8,7 +10,6 @@ export interface Timers {
 export const HOME_CLOSE_MS = 15_000;
 export const COMPACT_HIDE_MS = 180_000;
 export const HOVER_GRACE_MS = 600;
-export const FINISHED_PIN_MS = 5_200;
 
 export interface FsmOptions {
   openOnHover: boolean;
@@ -22,9 +23,10 @@ export class IslandFsm {
   listening = false;
   options: FsmOptions;
   private timer: unknown = null;
+  attention = false;
+  private eventHoverGuard = false;
   private hovering = false;
   private openedByHover = false;
-  private pinnedUntilFire = false;
 
   constructor(
     private timers: Timers,
@@ -38,21 +40,24 @@ export class IslandFsm {
 
   hover(inside: boolean): void {
     this.hovering = inside;
+    if (!inside) this.eventHoverGuard = false;
     if (this.listening) {
       if (!(inside && this.options.openOnHover)) return;
       this.listening = false;
     }
     if (!inside) return this.arm();
-    if (this.options.openOnHover && this.mode !== 'home') {
+    if (this.options.openOnHover && this.mode !== 'home' && !this.eventHoverGuard) {
       this.go('home');
       this.openedByHover = true;
       return;
     }
     if (this.mode === 'hidden') this.go('compact');
-    else if (!this.pinnedUntilFire) this.disarm();
+    else this.disarm();
   }
 
   click(): void {
+    this.attention = false;
+    this.eventHoverGuard = false;
     this.listening = false;
     this.openedByHover = false;
     this.go('home');
@@ -82,19 +87,14 @@ export class IslandFsm {
   }
 
   alert(): void {
-    this.click();
+    this.attention = true;
+    this.eventHoverGuard = true;
+    const next = nextIslandState({ mode: this.mode, attention: true }, 'ask').mode;
+    if (next !== this.mode) this.go(next);
   }
 
   finished(): void {
-    this.click();
-    this.disarm();
-    this.pinnedUntilFire = true;
-    this.timer = this.timers.set(() => {
-      this.timer = null;
-      this.pinnedUntilFire = false;
-      if (this.isHeldOpen() || this.hovering) this.arm();
-      else this.go('compact');
-    }, FINISHED_PIN_MS);
+    this.alert();
   }
 
   activity(): void {
@@ -110,7 +110,6 @@ export class IslandFsm {
     const from = this.mode;
     this.mode = to;
     if (to !== 'home') this.openedByHover = false;
-    this.pinnedUntilFire = false;
     this.arm();
     if (from !== to) this.onChange(from, to);
   }
@@ -121,7 +120,6 @@ export class IslandFsm {
   }
 
   private arm(): void {
-    if (this.pinnedUntilFire) return;
     this.disarm();
     if (this.hovering || this.listening) return;
     if (this.mode === 'home') {

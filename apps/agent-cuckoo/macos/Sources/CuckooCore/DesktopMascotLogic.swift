@@ -9,8 +9,6 @@ public struct DesktopMascotLogic {
     public static let dizzyFor: TimeInterval = 3.3
     public static let surprisedFor: TimeInterval = 0.45
     public static let flyFor: TimeInterval = 0.45
-    public static let returnDelay: TimeInterval = 0.6
-    public static let landSpring: TimeInterval = 0.25
     public static let activeFPS: Double = 30
     public static let asleepFPS: Double = 10
     public static let sleepAfter: TimeInterval = 120
@@ -19,13 +17,10 @@ public struct DesktopMascotLogic {
     public static let surprisedPose = "cuckoo-surprised"
 
     public enum Poke: Equatable { case annoyed, dizzy, ignored }
-    public enum Move: Equatable { case stay, toIsland, toDesktop }
 
-    public private(set) var atIsland = false
     public private(set) var dizzyUntil: TimeInterval?
     public var lastActivity: TimeInterval
     private var pokes: [TimeInterval] = []
-    private var clearedAt: TimeInterval?
 
     public init(now: TimeInterval) { lastActivity = now }
 
@@ -39,24 +34,6 @@ public struct DesktopMascotLogic {
         pokes = []
         dizzyUntil = now + Self.dizzyFor
         return .dizzy
-    }
-
-    /** `alertPending` = an approval or question waits. Flies up at once, back `returnDelay` after both clear. */
-    public mutating func update(alertPending: Bool, now: TimeInterval) -> Move {
-        if alertPending {
-            clearedAt = nil
-            lastActivity = now
-            if atIsland { return .stay }
-            atIsland = true
-            return .toIsland
-        }
-        guard atIsland else { return .stay }
-        let since = clearedAt ?? now
-        clearedAt = since
-        guard now - since >= Self.returnDelay else { return .stay }
-        atIsland = false
-        clearedAt = nil
-        return .toDesktop
     }
 
     public func asleep(now: TimeInterval, pointerDistance: CGFloat) -> Bool {

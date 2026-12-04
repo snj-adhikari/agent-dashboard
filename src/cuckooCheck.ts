@@ -290,6 +290,11 @@ assert.ok(!isCuckooPath('/api/v1/cuckoothing'))
   assert.ok(route > 0 && route < index.indexOf('noteClientSeen()\n'), 'cuckoo routes return before noteClientSeen()')
 }
 
+{
+  const routes = fs.readFileSync(path.join(ROOT, 'src', 'routes', 'cuckoo.ts'), 'utf8')
+  assert.ok(/route === 'demerits'\) return json\(res, await demeritsSnapshot\(\)/.test(routes), 'cuckoo/demerits alias serves the shared demerits snapshot')
+}
+
 void (async () => {
   const ghost: Agent = { ...(JSON.parse(fs.readFileSync(path.join(CONTRACT, 'fixture.json'), 'utf8')).state.agents[0] as Agent), id: 'herdr:no-such-session:w99:p99' }
   rememberAgents([ghost])

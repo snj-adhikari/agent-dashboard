@@ -16,29 +16,32 @@ const cli = (over: Partial<Cli>): Cli => ({ cli: 'x', path: '/x', version: null,
 const settings: Settings = { monitorUrl: 'http://127.0.0.1:5818', token: null, sounds: true, recents: [] };
 
 describe('approval card', () => {
-  it('approval card shows Always only when offered and counts 1/N', () => {
+  it('approval card shows one button per offered option and counts 1/N', () => {
     const m = cardModel(permission, 0, 3, 'eon');
     expect(m.title).toBe('eon needs permission');
-    expect(m.buttons.map((b) => b.decision)).toEqual(['deny', 'always', 'allow']);
+    expect(m.buttons.map((b) => [b.option, b.label])).toEqual([['1', 'Yes'], ['2', "Yes, and don't ask again"], ['3', 'No']]);
     expect(m.counter).toBe('1/3');
-    const two = cardModel({ ...permission, options: permission.options.slice(0, 2) }, 0, 1, 'eon');
-    expect(two.buttons.map((b) => b.decision)).toEqual(['deny', 'allow']);
-    expect(two.counter).toBeNull();
+    expect(cardModel(permission, 0, 1, 'eon').counter).toBeNull();
   });
 
   it('approval card plan variant', () => {
     const m = cardModel(plan, 1, 2, 'eon');
     expect(m.title).toBe('eon has a plan ready');
-    expect(m.buttons.map((b) => b.label)).toEqual(['Keep planning', 'Approve plan']);
+    expect(m.buttons.map((b) => b.label)).toEqual(plan.options.map((o) => o.label));
     expect(m.counter).toBe('2/2');
   });
 
   it('approval card question variant uses option labels', () => {
-    const q: Approval = { ...permission, kind: 'question', tool: 'ask', command: 'Which port?', options: [{ key: '1', label: '3000' }, { key: '2', label: '4000' }] };
+    const q: Approval = { ...permission, kind: 'question', tool: 'AskUserQuestion', command: 'Which port?', options: [{ key: '1', label: '3000' }, { key: '2', label: '4000' }] };
     const m = cardModel(q, 0, 1, 'eon');
     expect(m.question).toBe(true);
     expect(m.title).toBe('eon is asking');
-    expect(m.buttons.map((b) => [b.decision, b.label])).toEqual([['deny', '4000'], ['allow', '3000']]);
+    expect(m.buttons.map((b) => [b.option, b.label])).toEqual([['1', '3000'], ['2', '4000']]);
+  });
+
+  it('approval card ask fallback keeps Approve/Deny', () => {
+    const m = cardModel({ ...permission, tool: 'ask' }, 0, 1, 'eon');
+    expect(m.buttons.map((b) => [b.decision, b.option])).toEqual([['deny', undefined], ['allow', undefined]]);
   });
 
   it('approval card reply in terminal on git grant or grant_in_terminal', () => {

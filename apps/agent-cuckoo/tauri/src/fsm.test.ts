@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMPACT_HIDE_MS, FINISHED_PIN_MS, HOME_CLOSE_MS, HOVER_GRACE_MS, IslandFsm, type FsmOptions, type Timers } from './fsm';
+import { COMPACT_HIDE_MS, HOME_CLOSE_MS, HOVER_GRACE_MS, IslandFsm, type FsmOptions, type Timers } from './fsm';
 
 function fakeTimers() {
   let now = 0;
@@ -115,21 +115,23 @@ describe('fsm', () => {
     expect(fsm.mode).toBe('compact');
   });
 
-  it('finished pins the island 5.2 s then collapses', () => {
-    const { fsm, t } = hidden();
+  it('finished and alerts never expand, only flag attention', () => {
+    const { fsm } = hidden();
     fsm.finished();
-    expect(fsm.mode).toBe('home');
-    fsm.hover(true);
-    fsm.hover(false);
-    t.advance(FINISHED_PIN_MS - 1);
-    expect(fsm.mode).toBe('home');
-    t.advance(1);
+    expect([fsm.mode, fsm.attention]).toEqual(['compact', true]);
+    fsm.alert();
     expect(fsm.mode).toBe('compact');
+    fsm.click();
+    expect([fsm.mode, fsm.attention]).toEqual(['home', false]);
   });
 
-  it('alerts force-expand even when hidden', () => {
-    const { fsm } = hidden();
+  it('hover from an event-driven resize under a static cursor does not expand', () => {
+    const { fsm } = make(() => false, { openOnHover: true });
     fsm.alert();
+    fsm.hover(true);
+    expect(fsm.mode).toBe('compact');
+    fsm.hover(false);
+    fsm.hover(true);
     expect(fsm.mode).toBe('home');
   });
 

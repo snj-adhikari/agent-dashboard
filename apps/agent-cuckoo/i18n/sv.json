@@ -370,6 +370,7 @@
   "guide.control.body": "Att skicka till flera agenter, godkänna eller neka väntar tills du trycker på Bekräfta. Klicka på en sessionsrad för att svara, fortsätta, godkänna eller stoppa.",
   "guide.keys.title": "Kortkommandon",
   "guide.keys.body": "{openChat} öppnar Chatt när globala kortkommandon är på. Enter skickar, Skift-Enter lägger till en rad, Esc stänger.",
+  "guide.keys.bodyOff": "Enter skickar, Skift-Enter lägger till en rad, Esc stänger.",
   "settings.showGuide": "Visa guide",
   "supervise.placeholder": "Fråga eller ge dina agenter besked…",
   "supervise.confirm": "Bekräfta",
@@ -378,6 +379,7 @@
   "supervise.expired": "Begäran har gått ut. Skicka den igen.",
   "supervise.sentTo": "Skickat till {names}",
   "supervise.answerInTerminal": "Svara på commit/push i terminalen",
+  "supervise.failedFor": "Inte klart för {names}",
   "supervise.replyFrom": "Svar från {name}",
   "supervise.askFrom": "{name} frågar",
   "supervise.answer": "Svara",
@@ -392,5 +394,9 @@
   "card.expand": "Expandera kort",
   "card.collapse": "Fäll ihop kort",
   "island.expand": "Expandera ö",
-  "island.collapse": "Fäll ihop ö"
+  "island.collapse": "Fäll ihop ö",
+  "points.pill": "{points} poäng",
+  "points.title": "Teampoäng denna vecka: {week}",
+  "points.agent": "{points} poäng",
+  "points.agentTitle": "{name}: {points} poäng, {week} denna vecka"
 }

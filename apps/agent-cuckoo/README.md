@@ -23,6 +23,12 @@ The code here is written fresh; the name, mascot and icon are our own. Asset sou
 | **Settings** | **What's new** |
 | ![Settings on macOS](shots/mac-settings.png) | ![What's new on macOS](shots/mac-whats-new.png) |
 
+| **Approval** | **Agent view** |
+| --- | --- |
+| ![An agent asking a question, answered from the island](shots/mac-approval-ask.png) | ![Every agent grouped by space, mains first](shots/mac-sessions-expanded.png) |
+| **Reply to an agent's terminal** | **Launcher** |
+| ![Reply box and the agent's latest reply under its row](shots/mac-reply-from-island.png) | ![Launcher for starting a new session](shots/mac-launcher.png) |
+
 Desktop mascot: <img src="shots/mac-desktop-mascot.png" alt="Desktop mascot on macOS" width="120">
 
 ### Windows and Linux (Tauri)

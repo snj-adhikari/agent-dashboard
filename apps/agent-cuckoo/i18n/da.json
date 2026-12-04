@@ -370,6 +370,7 @@
   "guide.control.body": "Afsendelse til flere agenter, godkendelse eller afvisning venter, til du trykker Bekræft. Klik på en sessionsrække for at svare, fortsætte, godkende eller stoppe.",
   "guide.keys.title": "Genveje",
   "guide.keys.body": "{openChat} åbner Chat, når globale genveje er slået til. Enter sender, Shift-Enter tilføjer en linje, Esc lukker.",
+  "guide.keys.bodyOff": "Enter sender, Shift-Enter tilføjer en linje, Esc lukker.",
   "settings.showGuide": "Vis guide",
   "supervise.placeholder": "Spørg eller instruer dine agenter…",
   "supervise.confirm": "Bekræft",
@@ -378,6 +379,7 @@
   "supervise.expired": "Anmodningen er udløbet. Send den igen.",
   "supervise.sentTo": "Sendt til {names}",
   "supervise.answerInTerminal": "Besvar commit/push i terminalen",
+  "supervise.failedFor": "Ikke udført for {names}",
   "supervise.replyFrom": "Svar fra {name}",
   "supervise.askFrom": "{name} spørger",
   "supervise.answer": "Svar",
@@ -392,5 +394,9 @@
   "card.expand": "Udvid kort",
   "card.collapse": "Skjul kort",
   "island.expand": "Udvid ø",
-  "island.collapse": "Skjul ø"
+  "island.collapse": "Skjul ø",
+  "points.pill": "{points} point",
+  "points.title": "Teampoint denne uge: {week}",
+  "points.agent": "{points} point",
+  "points.agentTitle": "{name}: {points} point, {week} denne uge"
 }

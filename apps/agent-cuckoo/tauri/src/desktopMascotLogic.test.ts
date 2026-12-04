@@ -1,6 +1,7 @@
+import src from './desktopMascot.ts?raw';
 import { describe, expect, it } from 'vitest';
 import {
-  DesktopMascotLogic, DIZZY_MS, restorePosition, FPS_ACTIVE, FPS_ASLEEP, hitBody, POKE_WINDOW_MS, RETURN_DELAY_MS, SLEEP_AFTER_MS, SURPRISE_MS,
+  DesktopMascotLogic, DIZZY_MS, restorePosition, FPS_ACTIVE, FPS_ASLEEP, hitBody, POKE_WINDOW_MS, SLEEP_AFTER_MS, SURPRISE_MS,
 } from './desktopMascotLogic';
 
 function make() {
@@ -49,19 +50,19 @@ describe('desktop poke', () => {
 });
 
 describe('desktop return', () => {
-  it('desktop return flies to the island after surprise and back 0.6 s after clear', () => {
+  it('alert reacts in place: surprised then waiting, never a move', () => {
     const { clock, m } = make();
-    expect(m.place()).toBe('desktop');
     m.alerts(true);
-    expect(m.surprised).toBe(true);
-    expect(m.place()).toBe('desktop');
+    expect([m.surprised, m.waiting]).toEqual([true, false]);
     clock.t = SURPRISE_MS;
-    expect(m.place()).toBe('island');
-    clock.t = 5_000;
+    expect([m.surprised, m.waiting]).toEqual([false, true]);
     m.alerts(false);
-    expect(m.place()).toBe('island');
-    clock.t = 5_000 + RETURN_DELAY_MS;
-    expect(m.place()).toBe('desktop');
+    expect([m.surprised, m.waiting]).toEqual([false, false]);
+    expect('place' in m).toBe(false);
+  });
+
+  it('floating mascot never repositions its window on events', () => {
+    expect(src).not.toMatch(/setPosition|islandSpot|fly\(/);
   });
 
   it('desktop return sleeps after 2 min with the pointer away', () => {

@@ -5,7 +5,8 @@ import SwiftUI
 struct MainAgentsView: View {
     @ObservedObject var store: Store
     @ObservedObject var model: IslandModel
-    @State private var target: String?
+    @ObservedObject private var rows = RowState.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var text = ""
     @State private var sending = false
 
@@ -13,6 +14,8 @@ struct MainAgentsView: View {
         var seen = Set<String>()
         return store.agents.filter { $0.isMain && seen.insert($0.space).inserted }
     }
+
+    private var target: String? { rows.expanded.flatMap { id in mains.contains { $0.id == id && $0.canSend } ? id : nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -38,17 +41,27 @@ struct MainAgentsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .onChange(of: store.agents.map(\.id)) { _ in rows.prune(agents: store.agents, replies: store.replies) }
+        .onChange(of: store.replies.map(\.id)) { _ in rows.prune(agents: store.agents, replies: store.replies) }
     }
 
     private var sendable: [Agent] { mains.filter(\.canSend) }
     private var targets: [Agent] { target.map { id in sendable.filter { $0.id == id } } ?? sendable }
 
     private func row(_ a: Agent) -> some View {
-        let on = target == a.id
-        return Button { target = on ? nil : a.id } label: {
+        let on = rows.expanded == a.id
+        return VStack(alignment: .leading, spacing: 4) {
+            header(a, on: on)
+            if on { store.controls(for: a).padding(.leading, 18) }
+        }
+    }
+
+    private func header(_ a: Agent, on: Bool) -> some View {
+        Button { rows.toggle(a.id, reduceMotion: reduceMotion) } label: {
             HStack(spacing: 6) {
                 StateBadge(reaction: store.reaction(a), size: 12)
                 Text(a.label).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                PointsTag(badge: Points.for(agent: a, snapshot: store.points))
                 MainFlag()
                 Text(a.space).font(.system(size: 10)).foregroundColor(.gray)
                 if !a.canSend { Image(systemName: "eye").font(.system(size: 9)).foregroundColor(.gray).help(t("mains.readOnly")) }
@@ -59,11 +72,12 @@ struct MainAgentsView: View {
             .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(on ? 0.12 : 0)))
         }
         .buttonStyle(.plain)
-        .disabled(!a.canSend)
+        .accessibilityLabel(a.label)
+        .accessibilityHint(t(on ? "card.collapse" : "card.expand"))
     }
 
     private func replyLine(_ r: Reply) -> some View {
-        Text(t("mains.here", ["name": r.codename ?? t("mains.agent"), "text": r.text])).font(.system(size: 11)).textSelection(.enabled)
+        FoldText(id: "reply:\(r.id)", text: t("mains.here", ["name": r.codename ?? t("mains.agent"), "text": r.text]), charsPerLine: 90)
     }
 
     private func send() {
@@ -92,7 +106,7 @@ struct AskCard: View {
                 Text(t("mains.isAsking", ["name": reply.from ?? t("mains.subAgent")])).font(.system(size: 11, weight: .semibold))
                 if let m = reply.codename { Text(t("mains.via", ["name": m])).font(.system(size: 10)).foregroundColor(.gray) }
             }
-            Text(reply.text).font(.system(size: 13, weight: .semibold)).textSelection(.enabled)
+            FoldText(id: "reply:\(reply.id)", text: reply.text, charsPerLine: 80, font: .system(size: 13, weight: .semibold))
             HStack {
                 TextField(t("common.answer"), text: $answer).textFieldStyle(.roundedBorder).onSubmit(send)
                 Button(t("common.reply"), action: send)

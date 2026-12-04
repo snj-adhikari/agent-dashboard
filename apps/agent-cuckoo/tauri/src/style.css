@@ -372,3 +372,4 @@ button.icon.on { color: var(--red); }
 .settings input.holdings { flex: 1; min-width: 0; }
 .chat-wrap { display: flex; flex-direction: column; height: 100%; }
 .attach-row { display: flex; gap: 4px; padding: 6px 14px 0; flex-wrap: wrap; }
+.usage.points { color: var(--muted); }

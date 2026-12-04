@@ -42,7 +42,7 @@ async function main(): Promise<void> {
     return { status: r.status, body: (await r.json()) as Json }
   }
 
-  for (const route of ['side', 'side/mail', 'recap?week=all']) assert.strictEqual((await fetch(base + route)).status, 401, `${route} needs the token`)
+  for (const route of ['side', 'side/mail', 'recap?week=all', 'demerits']) assert.strictEqual((await fetch(base + route)).status, 401, `${route} needs the token`)
   assert.strictEqual((await fetch(base + 'upload', { method: 'POST', body: 'x' })).status, 401, 'upload needs the token')
   console.log('ok side routes need token')
 
