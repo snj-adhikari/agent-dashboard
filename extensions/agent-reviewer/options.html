@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Agent Reviewer 007 — Settings</title>
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de; --accent: #5b4fe0; --field: #f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --border: #30363d; --accent: #8b7dff; --field: #161b22; }
+  }
+  body { max-width: 560px; margin: 0 auto; padding: 24px 20px; background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  header img { width: 32px; height: 32px; flex: none; }
+  h1 { margin: 0; font-size: 18px; }
+  section { margin-bottom: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row label { margin: 0; font-weight: 400; }
+  textarea { width: 100%; box-sizing: border-box; padding: 8px; background: var(--field); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; height: 180px; resize: vertical; }
+  button { padding: 4px 10px; background: var(--field); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font: inherit; cursor: pointer; }
+  .muted { color: var(--muted); }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .head label { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="icon.svg" alt="">
+    <h1>Agent Reviewer 007 — Settings</h1>
+  </header>
+  <section class="row">
+    <input type="checkbox" id="enabled">
+    <label for="enabled">Collapse test files</label>
+  </section>
+  <section class="row">
+    <input type="checkbox" id="tickViewed">
+    <label for="tickViewed">Also tick Viewed</label>
+  </section>
+  <section>
+    <div class="head">
+      <label for="patterns">Test file patterns (one per line)</label>
+      <button type="button" id="reset">Reset to defaults</button>
+    </div>
+    <textarea id="patterns" spellcheck="false"></textarea>
+    <div class="muted">Files whose path matches any pattern are treated as test files.</div>
+  </section>
+  <script src="lib.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

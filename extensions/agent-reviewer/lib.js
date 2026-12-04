@@ -8,17 +8,41 @@ function globToRegExp(glob) {
   return new RegExp(`^${body}$`)
 }
 
-function isTestFile(path, patterns = DEFAULT_PATTERNS) {
+function matchPattern(path, raw) {
   const segments = String(path).split('/')
   const name = segments[segments.length - 1]
   const dirs = segments.slice(0, -1)
-  return patterns.some((raw) => {
-    const p = String(raw).trim()
-    if (!p) return false
-    if (p.endsWith('/')) return p.length > 1 && dirs.includes(p.slice(0, -1))
-    if (p.includes('*')) return globToRegExp(p).test(name)
-    return segments.includes(p)
-  })
+  const p = String(raw).trim()
+  if (!p) return false
+  if (p.endsWith('/')) return p.length > 1 && dirs.includes(p.slice(0, -1))
+  if (p.includes('*')) return globToRegExp(p).test(name)
+  return segments.includes(p)
+}
+
+function isTestFile(path, patterns = DEFAULT_PATTERNS) {
+  return patterns.some((raw) => matchPattern(path, raw))
+}
+
+const KIND_RULES = [
+  { kind: 'snapshots', patterns: ['__snapshots__', '*.snap'] },
+  { kind: 'mocks', patterns: ['__mocks__'] },
+  { kind: 'e2e', patterns: ['e2e/', 'cypress/'] },
+  { kind: 'unit tests', patterns: ['__tests__', 'tests/', 'test/', '*.test.*', '*.spec.*', '*Test.php', '*_test.go', 'test_*.py'] },
+]
+const KIND_ORDER = ['unit tests', 'snapshots', 'e2e', 'mocks', 'other']
+
+function testKind(path) {
+  const rule = KIND_RULES.find((r) => r.patterns.some((p) => matchPattern(path, p)))
+  return rule ? rule.kind : 'other'
+}
+
+function kindBreakdown(paths) {
+  const counts = {}
+  for (const p of paths) {
+    const k = testKind(p)
+    counts[k] = (counts[k] || 0) + 1
+  }
+  return KIND_ORDER.filter((k) => counts[k]).map((kind) => ({ kind, count: counts[kind] }))
 }
 
 function parsePrPath(pathname) {
@@ -51,4 +75,4 @@ function buildPrompt({ repo, number, title, url, base, head, files = [], selecti
   return lines.join('\n')
 }
 
-if (typeof module !== 'undefined') module.exports = { DEFAULT_PATTERNS, isTestFile, parsePrPath, prKey, shouldCollapse, buildPrompt }
+if (typeof module !== 'undefined') module.exports = { DEFAULT_PATTERNS, isTestFile, testKind, kindBreakdown, parsePrPath, prKey, shouldCollapse, buildPrompt }

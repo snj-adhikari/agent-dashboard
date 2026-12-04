@@ -4,10 +4,15 @@ Chrome extension for GitHub pull requests: a secret-agent PR reviewer that colla
 
 ## What it does
 
-- Collapses test files on load (default patterns: `__tests__`, `__snapshots__`, `__mocks__`, `tests/`, `test/`, `e2e/`, `cypress/`, `*.test.*`, `*.spec.*`, `*Test.php`, `*_test.go`, `test_*.py`, `*.snap`). Edit them in the popup.
+- Collapses test files on load (default patterns: `__tests__`, `__snapshots__`, `__mocks__`, `tests/`, `test/`, `e2e/`, `cypress/`, `*.test.*`, `*.spec.*`, `*Test.php`, `*_test.go`, `test_*.py`, `*.snap`). Edit them on the Settings page.
 - Does not tick Viewed unless "Also tick Viewed" is on.
 - A file you expand by hand stays expanded for that PR (kept across lazy loading and reloads) until "Hide tests" or "Forget this PR".
 - A floating toolbar at the bottom shows "N test files collapsed of M files" (click to list them), Show/Hide tests, Review with Claude and Copy context. It follows GitHub light and dark.
+
+## Popup and Settings
+
+- On a PR Files changed page the popup shows a summary: how many test files were collapsed and how many ticked Viewed, out of the total, with a breakdown by kind (e.g. "unit tests 8, snapshots 3, e2e 2, mocks 1") and the collapsed file names under "Show files". It also keeps the Connected status, Review this PR, Forget this PR and Update.
+- Settings — "Collapse test files", "Also tick Viewed" and the test-file patterns (with "Reset to defaults") — live on the extension's options page, opened from the popup's "Settings" link or from Chrome's "Extension options" (Manage extension). Patterns default to the list above.
 
 ## Install
 

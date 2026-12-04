@@ -1,7 +1,7 @@
 const assert = require('assert')
 const fs = require('fs')
 const path = require('path')
-const { DEFAULT_PATTERNS, isTestFile, parsePrPath, prKey, shouldCollapse, buildPrompt } = require('./lib')
+const { DEFAULT_PATTERNS, isTestFile, testKind, kindBreakdown, parsePrPath, prKey, shouldCollapse, buildPrompt } = require('./lib')
 
 const hits = ['src/__tests__/a.ts', 'src/__snapshots__/a.snap.txt', 'src/__mocks__/x.ts', 'tests/a.ts', 'pkg/test/a.ts', 'e2e/a.ts', 'cypress/e2e.ts', 'a.test.ts', 'a/b.spec.tsx', 'app/FooTest.php', 'pkg/foo_test.go', 'lib/test_foo.py', 'x/y.snap']
 for (const p of hits) assert.ok(isTestFile(p), p)
@@ -30,6 +30,28 @@ assert.strictEqual(typeof parsePrPath('/acme/widgets/pull/12').number, 'number')
 for (const p of ['/', '', '/acme', '/acme/widgets', '/acme/widgets/pulls', '/acme/widgets/pull', '/acme/widgets/pull/abc', '/acme/widgets/issues/12', '/acme/widgets/pull/12x'])
   assert.strictEqual(parsePrPath(p), null, p)
 assert.strictEqual(prKey({ owner: 'acme', repo: 'widgets', number: 12 }), 'pr:acme/widgets#12')
+
+assert.strictEqual(testKind('src/__snapshots__/a.snap.txt'), 'snapshots')
+assert.strictEqual(testKind('x/y.snap'), 'snapshots')
+assert.strictEqual(testKind('src/__mocks__/x.ts'), 'mocks')
+assert.strictEqual(testKind('e2e/a.ts'), 'e2e')
+assert.strictEqual(testKind('cypress/login.test.ts'), 'e2e', 'cypress wins over *.test.*')
+assert.strictEqual(testKind('a.test.ts'), 'unit tests')
+assert.strictEqual(testKind('pkg/foo_test.go'), 'unit tests')
+assert.strictEqual(testKind('weird/custom.x'), 'other')
+assert.deepStrictEqual(kindBreakdown([]), [])
+const breakdown = kindBreakdown([
+  'a.test.ts', 'b.spec.tsx', 'pkg/foo_test.go', 'lib/test_foo.py', 'app/FooTest.php', 'src/__tests__/g.ts', 'tests/h.ts', 'pkg/test/i.ts',
+  'x/y.snap', 'src/__snapshots__/z.snap.txt', 'q/r.snap',
+  'e2e/a.ts', 'cypress/b.ts',
+  'src/__mocks__/x.ts',
+])
+assert.deepStrictEqual(breakdown, [
+  { kind: 'unit tests', count: 8 },
+  { kind: 'snapshots', count: 3 },
+  { kind: 'e2e', count: 2 },
+  { kind: 'mocks', count: 1 },
+])
 
 const base = { enabled: true, isTest: true, collapsed: false, userExpanded: false, showTests: false }
 assert.strictEqual(shouldCollapse(base), true)

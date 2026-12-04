@@ -1,11 +1,6 @@
 const $ = (id) => document.getElementById(id)
 
-let patternTimer
 let statusTimer
-
-function readPatterns() {
-  return $('patterns').value.split('\n').map((p) => p.trim()).filter(Boolean)
-}
 
 function refreshStatus() {
   $('status').textContent = 'Checking agent-monitor…'
@@ -34,6 +29,23 @@ async function refreshPr() {
   $('pr').textContent = pr || 'Not on a pull request'
   $('forget').disabled = !pr
   $('reviewRow').hidden = !pr
+}
+
+async function refreshSummary() {
+  let res
+  try {
+    const tab = await activeTab()
+    if (tab) res = await chrome.tabs.sendMessage(tab.id, { type: 'summary' })
+  } catch {}
+  if (!res || !res.ok) { $('summary').hidden = true; return }
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
+  $('summary').hidden = false
+  $('summaryLine').textContent = `${res.collapsed} collapsed, ${res.viewed} Viewed of ${plural(res.total, 'file')}`
+  $('breakdown').textContent = res.breakdown.map((b) => `${b.kind} ${b.count}`).join(', ')
+  $('breakdown').hidden = !res.breakdown.length
+  const list = $('fileList')
+  list.replaceChildren(...res.files.map((p) => { const li = document.createElement('li'); li.textContent = p; return li }))
+  $('filesDetails').hidden = !res.files.length
 }
 
 function showReviewChoice(show) {
@@ -83,10 +95,6 @@ function runUpdate() {
 
 async function init() {
   $('version').textContent = chrome.runtime.getManifest().version
-  const sync = await chrome.storage.sync.get({ enabled: true, patterns: DEFAULT_PATTERNS, tickViewed: false })
-  $('enabled').checked = sync.enabled
-  $('tickViewed').checked = sync.tickViewed
-  $('patterns').value = sync.patterns.join('\n')
 
   chrome.runtime.sendMessage({ type: 'tokenFile' }, async (res) => {
     if (res && res.present) return
@@ -101,23 +109,16 @@ async function init() {
 
   refreshStatus()
   refreshPr()
+  refreshSummary()
 }
 
-$('enabled').addEventListener('change', (e) => chrome.storage.sync.set({ enabled: e.target.checked }))
-$('tickViewed').addEventListener('change', (e) => chrome.storage.sync.set({ tickViewed: e.target.checked }))
-$('patterns').addEventListener('input', () => {
-  clearTimeout(patternTimer)
-  patternTimer = setTimeout(() => chrome.storage.sync.set({ patterns: readPatterns() }), 400)
-})
-$('reset').addEventListener('click', () => {
-  $('patterns').value = DEFAULT_PATTERNS.join('\n')
-  chrome.storage.sync.set({ patterns: DEFAULT_PATTERNS.slice() })
-})
+$('settings').addEventListener('click', (e) => { e.preventDefault(); chrome.runtime.openOptionsPage() })
 $('forget').addEventListener('click', async () => {
   try {
     const tab = await activeTab()
     await chrome.tabs.sendMessage(tab.id, { type: 'forget' })
   } catch {}
+  refreshSummary()
 })
 $('review').addEventListener('click', () => showReviewChoice(true))
 $('reviewMain').addEventListener('click', () => review('main'))

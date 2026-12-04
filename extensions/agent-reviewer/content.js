@@ -320,6 +320,22 @@
       send({ type: 'review', target: msg.target, prompt: buildPrompt(c), repo: c.repo }).then(reply)
       return true
     }
+    if (msg && msg.type === 'summary') {
+      const pr = parsePrPath(location.pathname)
+      if (!pr || !pr.filesView) {
+        reply({ ok: false })
+        return false
+      }
+      files = collect()
+      const counter = document.getElementById('files_tab_counter')
+      const total = (counter && parseInt(counter.textContent.replace(/\D/g, ''), 10)) || files.length
+      const tests = files.filter((f) => f.test)
+      const collapsed = tests.filter((f) => isCollapsed(f.el))
+      const viewed = tests.filter((f) => { const v = f.el.querySelector(VIEWED_SEL); return v && v.checked }).length
+      const paths = collapsed.map((f) => f.path)
+      reply({ ok: true, total, collapsed: collapsed.length, viewed, files: paths, breakdown: kindBreakdown(paths) })
+      return false
+    }
     if (msg && msg.type === 'forget') {
       if (curKey) store('local', 'remove', curKey)
       st = { expanded: [], showTests: false }
