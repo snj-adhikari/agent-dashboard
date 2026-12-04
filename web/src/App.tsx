@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { POLL_MS, usePolling } from './usePolling'
 import type { GraphResponse, Repo } from './types'
-import { api, fetchDemerits, type DemeritsResponse } from './api'
+import { api, fetchAgentScore, type AgentScoreResponse } from './api'
 import { StatBar } from './components/StatBar'
 import { MermaidGraph } from './components/MermaidGraph'
 import { TabList } from './components/TabList'
@@ -73,7 +73,7 @@ export default function App() {
   const [modalRepo, setModalRepo] = useState<Repo | null>(null)
   const [wizardOpen, setWizardOpen] = useState(false)
   const [setupKey, setSetupKey] = useState(0)
-  const [points, setPoints] = useState<DemeritsResponse | null>(null)
+  const [points, setPoints] = useState<AgentScoreResponse | null>(null)
   const mongo = useMongoStatus()
   const cmuxHerdr = data?.state.herdr.filter((a) => a.host !== 'herdr-app')
   const appHerdr = data?.state.herdr.filter((a) => a.host === 'herdr-app')
@@ -120,7 +120,7 @@ export default function App() {
 
   usePolling(poll, POLL_MS, poll)
   usePolling(() => {
-    fetchDemerits().then((r) => setPoints(r.ok ? r : null)).catch(() => {})
+    fetchAgentScore().then((r) => setPoints(r.ok ? r : null)).catch(() => {})
   }, POINTS_POLL_MS)
 
   const onRepoClick = useCallback(

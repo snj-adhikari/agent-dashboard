@@ -1,6 +1,6 @@
-import { signed, type DemeritsResponse } from '../api'
+import { signed, type AgentScoreResponse } from '../api'
 
-export function PointsPill({ data, onOpen }: { data: DemeritsResponse | null; onOpen: () => void }) {
+export function PointsPill({ data, onOpen }: { data: AgentScoreResponse | null; onOpen: () => void }) {
   if (!data) return null
   const { balance, week } = data.pool
   const tone = week < 0 ? 'text-red-300' : week > 0 ? 'text-emerald-300' : 'text-slate-300'

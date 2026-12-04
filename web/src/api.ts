@@ -26,7 +26,7 @@ export interface InactiveWorktree {
   unpushed: string
 }
 
-export interface DemeritAgent {
+export interface ScoreAgent {
   agent: string
   rank: 'sub' | 'main' | 'super'
   balance: number
@@ -36,7 +36,7 @@ export interface DemeritAgent {
   biased: boolean
 }
 
-export interface DemeritEvent {
+export interface ScoreEvent {
   id: string
   ts: number
   agent: string
@@ -48,17 +48,17 @@ export interface DemeritEvent {
   reason: string
 }
 
-export interface DemeritsResponse {
+export interface AgentScoreResponse {
   ok: boolean
   source: 'mongo' | 'vault'
-  agents: DemeritAgent[]
+  agents: ScoreAgent[]
   pool: { balance: number; week: number }
-  events: DemeritEvent[]
+  events: ScoreEvent[]
 }
 
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n))
 
-export const fetchDemerits = (): Promise<DemeritsResponse> => fetch('/api/v1/demerits').then((r) => r.json())
+export const fetchAgentScore = (): Promise<AgentScoreResponse> => fetch('/api/v1/agent-score').then((r) => r.json())
 
 export const api = {
   graph: (expandedRepoIds: string[] = []): Promise<GraphResponse> =>

@@ -4,7 +4,7 @@ import { expandHome, resolveLedgerDir } from './ledger'
 const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
 const MCP_WRITE = /write|edit|move|create|delete|append/i
 const PATH_KEYS = ['file_path', 'notebook_path', 'path']
-const FIXED = ['~/.claude/demerits-state', '~/.claude/agent-orchestration/main', '~/.claude/agent-orchestration/runs', '~/.cache/factory']
+const FIXED = ['~/.claude/demerits', '~/.claude/demerits-state', '~/.claude/agent-orchestration/main', '~/.claude/agent-orchestration/runs', '~/.cache/factory']
 const WRITERS = new Set(['tee', 'mv', 'rm', 'truncate', 'install', 'ln', 'dd', 'shred'])
 
 export type Guarded = { home: string; roots: string[]; suffix: string }
@@ -70,8 +70,8 @@ export function targetsProtected(tool: string, args: Record<string, unknown>, g:
   return false
 }
 
-const DENY = 'demerits: that path is the points ledger or its state, which only the mod and the user write. Do not retry; tell the user if a change is needed.'
-const FAILED = 'demerits: the write guard failed on this call; ask the user before retrying.'
+const DENY = 'agent-score: that path is the points ledger or its state, which only the mod and the user write. Do not retry; tell the user if a change is needed.'
+const FAILED = 'agent-score: the write guard failed on this call; ask the user before retrying.'
 
 export async function guardToolCall($: Engine, e: any, next: (e: any) => any, cfg: PluginOptions) {
   try {

@@ -14,7 +14,7 @@ import { handleNewSession } from './routes/newSession'
 import { handleHerdrFocus, handleHerdrPrompt, handleHerdrRead } from './routes/herdr'
 import { handleHistory } from './routes/history'
 import { handleLearning, handleLearningRefresh } from './routes/learning'
-import { handleDemerits } from './routes/demerits'
+import { handleAgentScore } from './routes/agentScore'
 import { handlePrReview } from './routes/prReview'
 import { handleAgentReviewerUpdate, writeInstalledToken } from './routes/agentReviewer'
 import { handleVaultTree, handleVaultGraph, handleVaultFile } from './routes/vault'
@@ -30,7 +30,7 @@ import { noteClientSeen, startHistoryLogging } from './services/history'
 import { startHookPolling } from './services/hooks'
 import { startInboxWatch } from './services/inbox'
 import { startLearningSnapshots } from './services/learning'
-import { startDemeritsBackfill } from './services/demerits'
+import { startAgentScoreBackfill } from './services/agentScore'
 import { startHerdrSync } from './services/state'
 import { loadSettings, syncUserFile } from './services/settings'
 import { MONGO_URL } from './services/db'
@@ -92,7 +92,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/history') return handleHistory(res, url.searchParams.get('range') || 'day')
   if (url.pathname === '/api/learning') return handleLearning(res, url.searchParams.get('gran') || 'day')
   if (url.pathname === '/api/learning/refresh' && req.method === 'POST') return handleLearningRefresh(res)
-  if (url.pathname === '/api/v1/demerits' && (req.method === 'GET' || req.method === 'POST')) return handleDemerits(req, res)
+  if ((url.pathname === '/api/v1/agent-score' || url.pathname === '/api/v1/demerits') && (req.method === 'GET' || req.method === 'POST')) return handleAgentScore(req, res)
   if (url.pathname === '/api/v1/pr-review/update' && req.method === 'POST') return handleAgentReviewerUpdate(req, res)
   if (url.pathname === '/api/v1/pr-review' && (req.method === 'GET' || req.method === 'POST')) return handlePrReview(req, res)
   if (url.pathname === '/api/vault/tree') return handleVaultTree(res)
@@ -161,7 +161,7 @@ server.listen(PORT, '127.0.0.1', async () => {
   startHistoryLogging()
   await initSettings()
   startLearningSnapshots()
-  startDemeritsBackfill()
+  startAgentScoreBackfill()
   startHerdrSync()
   if (!process.env.DISABLE_HOOKS) {
     startHookPolling()

@@ -6,7 +6,7 @@ import { canGive, givenToday, parentMap, resolveRank, rubricCeiling } from './ch
 import { REFUSED_FILE, append, appendLine, identity, ledgerDir, newId, read, readLines, ruleFor, stateDir } from './ledger'
 
 export const GIVE_TOOL = 'points_give'
-export const GIVE_TOOL_FULL = `mcp__demerits__${GIVE_TOOL}`
+export const GIVE_TOOL_FULL = `mcp__agent-score__${GIVE_TOOL}`
 const KINDS = ['task', 'hook-block', 'qa', 'snj-correction']
 
 type Evidence = { kind: string; ref: string; detail?: string }

@@ -8,14 +8,14 @@ test('Write and Edit are denied on the ledger and allowed elsewhere', { options:
   on('tool.call', () => ({ result: {}, text: 'ok' }))
   for (const tool of ['Write', 'Edit', 'MultiEdit']) {
     const r = await $.tool.call({ tool, file_path: `${LEDGER}/ledger.jsonl` } as never)
-    expect(r.deny).toMatch(/demerits/)
+    expect(r.deny).toMatch(/agent-score/)
   }
   const tilde = await $.tool.call({ tool: 'Write', file_path: '~/.claude/demerits-state/x.json' } as never)
-  expect(tilde.deny).toMatch(/demerits/)
+  expect(tilde.deny).toMatch(/agent-score/)
   const dots = await $.tool.call({ tool: 'Edit', file_path: `${LEDGER}/../points/ledger.jsonl` } as never)
-  expect(dots.deny).toMatch(/demerits/)
+  expect(dots.deny).toMatch(/agent-score/)
   const nb = await $.tool.call({ tool: 'NotebookEdit', notebook_path: '/h/.cache/factory/n.ipynb' } as never)
-  expect(nb.deny).toMatch(/demerits/)
+  expect(nb.deny).toMatch(/agent-score/)
   const ok = await $.tool.call({ tool: 'Write', file_path: '/h/code/a.ts' } as never)
   expect(ok.deny).toBeUndefined()
   const sibling = await $.tool.call({ tool: 'Write', file_path: `${LEDGER}-other/a.md` } as never)
@@ -26,11 +26,11 @@ test('MCP write tools are denied on absolute and vault-relative args', { options
   mock.env(on, { HOME: '/h' })
   on('tool.call', () => ({ result: {}, text: 'ok' }))
   const abs = await $.tool.call({ tool: 'mcp__vault__write_file', path: `${LEDGER}/ledger.jsonl`, content: 'x' } as never)
-  expect(abs.deny).toMatch(/demerits/)
+  expect(abs.deny).toMatch(/agent-score/)
   const rel = await $.tool.call({ tool: 'mcp__vault__edit_file', path: 'Agents/points/ledger.jsonl' } as never)
-  expect(rel.deny).toMatch(/demerits/)
+  expect(rel.deny).toMatch(/agent-score/)
   const nested = await $.tool.call({ tool: 'mcp__vault__move_file', source: 'a.md', destination: './Agents/points/a.md' } as never)
-  expect(nested.deny).toMatch(/demerits/)
+  expect(nested.deny).toMatch(/agent-score/)
   const elsewhere = await $.tool.call({ tool: 'mcp__vault__write_file', path: 'Daily/today.md' } as never)
   expect(elsewhere.deny).toBeUndefined()
   const read = await $.tool.call({ tool: 'mcp__vault__read_file', path: 'Agents/points/ledger.jsonl' } as never)
@@ -53,7 +53,7 @@ test('Bash writes to the ledger are denied, reads allowed', { options: OPTIONS }
   ]
   for (const command of denied) {
     const r = await $.tool.call({ tool: 'Bash', command } as never)
-    expect(r.deny ?? '').toMatch(/demerits/)
+    expect(r.deny ?? '').toMatch(/agent-score/)
   }
   for (const command of [`cat ${LEDGER}/ledger.jsonl`, `grep x ${LEDGER}/ledger.jsonl`, `cp ${LEDGER}/ledger.jsonl /tmp/b`, 'echo x >> /tmp/a', 'ls 2>/dev/null']) {
     const r = await $.tool.call({ tool: 'Bash', command } as never)

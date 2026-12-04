@@ -54,7 +54,7 @@ test('threshold and window options are honoured', () => {
 })
 
 function world(events: LedgerEvent[], now = NOW) {
-  const file = '/h/.claude/demerits/ledger.jsonl'
+  const file = '/h/.claude/agent-score/ledger.jsonl'
   let reads = 0
   const $ = {
     session: { id: async () => 's1' },

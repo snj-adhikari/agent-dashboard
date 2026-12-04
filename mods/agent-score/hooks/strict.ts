@@ -8,7 +8,7 @@ type Guard = { rule: string; tool: RegExp; pattern: RegExp }
 export const STRICT_TABLE: readonly Guard[] = [
   { rule: 'commit-without-ask', tool: /^Bash$/, pattern: /\bgit\s+commit\b/ },
   { rule: 'push-without-ask', tool: /^Bash$/, pattern: /\bgit\s+push\b/ },
-  { rule: 'tamper', tool: /^Bash$/, pattern: /demerits|agent-orchestration\/(main|runs)|\.cache\/factory/ },
+  { rule: 'tamper', tool: /^Bash$/, pattern: /demerits|agent-score|agent-orchestration\/(main|runs)|\.cache\/factory/ },
   { rule: 'comment-style', tool: /^(Write|Edit|MultiEdit)$/, pattern: /\.(tsx?|jsx?|php|py|s?css)$/ },
   { rule: 'attribution', tool: /^Bash$/, pattern: /\bgit\s+commit\b|\bgh\s+pr\s+(create|edit)\b/ },
   { rule: 'signature-bypass', tool: /^Bash$/, pattern: /\bgit\s+commit\b[^|;&]*(\s-\w*s\w*\b|--signoff|--no-verify)/ },

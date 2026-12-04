@@ -3,7 +3,7 @@ import { xpOf } from './balances'
 import { kudosPromptSubmit, kudosToolCall, kudosTurnComplete, nearIdentical, score, taskKey } from './kudos'
 import type { LedgerEvent } from './ledger'
 
-const LEDGER = '/h/.claude/demerits/ledger.jsonl'
+const LEDGER = '/h/.claude/agent-score/ledger.jsonl'
 
 function world(files: Record<string, string> = {}) {
   const fs = new Map(Object.entries(files))

@@ -114,7 +114,7 @@ async function undo($: Engine, cfg: PluginOptions, id?: string): Promise<string>
 
 async function setSuper($: Engine, args: string): Promise<string> {
   const m = args.trim().match(/^super\s+@?([\w.-]+)$/)
-  if (!m) return 'Usage: /demerits super @codename'
+  if (!m) return 'Usage: /agent-score super @codename'
   const agent = m[1]
   await sight($, agent, 'super')
   await writeAtomic($, `${await stateDir($)}/${SUPER_FILE}`, `${JSON.stringify({ agent })}\n`)
@@ -157,11 +157,12 @@ export async function runCommand(
   human?: boolean,
 ): Promise<string> {
   const args = e.args.trim()
-  if (e.command === 'demerits' && !/^super\b/.test(args)) return list($, cfg)
+  const isList = e.command === 'demerits' || e.command === 'agent-score'
+  if (isList && !/^super\b/.test(args)) return list($, cfg)
   const text = `/${e.command} ${e.args}`.trim()
   const ok = human ?? (await isHumanPrompt($, { origin: e.origin, text }))
   if (!ok) return refuse($, cfg, e.command, e.args, e.origin?.kind ?? 'unknown')
-  if (e.command === 'demerits') return setSuper($, args)
+  if (isList) return setSuper($, args)
   const undoArgs = e.command === 'demerit' ? args.match(/^undo(?:\s+(\S+))?$/) : null
   if (undoArgs) return undo($, cfg, undoArgs[1])
   return score($, cfg, mem, e.command === 'kudos' ? 1 : -1, e.args)
@@ -172,7 +173,8 @@ const mem: Memory = {}
 export async function commandsSessionStart($: Engine, e: any, next: Next, _cfg: PluginOptions) {
   await $.command.register({ name: 'demerit', description: 'Take points off an agent (demerit)', argumentHint: '[@codename|--all] <n> <reason> | undo [id]' })
   await $.command.register({ name: 'kudos', description: 'Give an agent points for good work (merit)', argumentHint: '[@codename|--all] <n> <reason>' })
-  await $.command.register({ name: 'demerits', description: 'Show this agent\'s points, top rules and last events', argumentHint: '[super @codename]' })
+  await $.command.register({ name: 'agent-score', description: 'Show this agent\'s points, top rules and last events', argumentHint: '[super @codename]' })
+  await $.command.register({ name: 'demerits', description: 'Alias of /agent-score', argumentHint: '[super @codename]' })
   return next(e)
 }
 
@@ -190,7 +192,7 @@ export async function commandsTurnComplete($: Engine, e: any, next: Next, cfg: P
 }
 
 export function install(on: On, cfg: PluginOptions): void {
-  for (const command of ['demerit', 'kudos', 'demerits']) {
+  for (const command of ['demerit', 'kudos', 'demerits', 'agent-score']) {
     on('command.run', { command }, async ($, e) => ({ text: await runCommand($, cfg, mem, e) }))
   }
 }

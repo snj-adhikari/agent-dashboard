@@ -5,7 +5,7 @@ import { syncClassicSessionStart, syncClassicSubagentStart, syncTurnComplete } f
 
 const NOW = 1_000_000_000
 const OPTIONS = {}
-const LEDGER = '/h/.claude/demerits/ledger.jsonl'
+const LEDGER = '/h/.claude/agent-score/ledger.jsonl'
 
 const event = (id: string, over: Partial<LedgerEvent> = {}): LedgerEvent => ({
   id, ts: NOW - 1000, session: 's1', agent: 'dexter', repo: 'r', branch: 'b', points: -1, rule: 'tamper',
@@ -55,16 +55,16 @@ test('new lines are posted once and regenerate runs once per sync', async () => 
   const w = world([event('a'), event('b')])
   await syncTurnComplete(w.$, {}, pass, OPTIONS)
   expect(w.posted).toEqual(['a', 'b'])
-  const regenerated = w.fs.get('/h/.claude/demerits/points.md')
+  const regenerated = w.fs.get('/h/.claude/agent-score/points.md')
   expect(regenerated).toContain('dexter')
-  w.fs.set('/h/.claude/demerits/points.md', 'marker')
+  w.fs.set('/h/.claude/agent-score/points.md', 'marker')
   await syncTurnComplete(w.$, {}, pass, OPTIONS)
   expect(w.posted).toEqual(['a', 'b'])
-  expect(w.fs.get('/h/.claude/demerits/points.md')).toBe('marker')
+  expect(w.fs.get('/h/.claude/agent-score/points.md')).toBe('marker')
   w.add(event('c'))
   await syncTurnComplete(w.$, {}, pass, OPTIONS)
   expect(w.posted).toEqual(['a', 'b', 'c'])
-  expect(w.fs.get('/h/.claude/demerits/points.md')).not.toBe('marker')
+  expect(w.fs.get('/h/.claude/agent-score/points.md')).not.toBe('marker')
 })
 
 test('a failed POST never throws and is retried next time', async () => {

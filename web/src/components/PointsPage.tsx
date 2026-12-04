@@ -1,10 +1,10 @@
-import { signed, type DemeritsResponse } from '../api'
+import { signed, type AgentScoreResponse } from '../api'
 import { EmptyState } from './EmptyState'
 
 const tone = (n: number): string => (n < 0 ? 'text-red-300' : n > 0 ? 'text-emerald-300' : 'text-slate-400')
 const time = (ts: number): string => new Date(ts).toLocaleString()
 
-export function PointsPage({ data }: { data: DemeritsResponse | null }) {
+export function PointsPage({ data }: { data: AgentScoreResponse | null }) {
   if (!data) return <EmptyState label="No points data yet" />
   const agents = [...data.agents].sort((a, b) => b.balance - a.balance)
   return (

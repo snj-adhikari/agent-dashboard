@@ -3,8 +3,8 @@ import type { LedgerEvent } from './ledger'
 import { give } from './tool'
 
 const NOW = 1_000_000_000
-const LEDGER = '/h/.claude/demerits/ledger.jsonl'
-const REFUSED = '/h/.claude/demerits/refused.jsonl'
+const LEDGER = '/h/.claude/agent-score/ledger.jsonl'
+const REFUSED = '/h/.claude/agent-score/refused.jsonl'
 const STATE = '/h/.claude/demerits-state'
 const EVIDENCE = { kind: 'task', ref: 'T2.4' }
 

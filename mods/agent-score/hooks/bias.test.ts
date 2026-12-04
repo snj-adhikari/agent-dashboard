@@ -3,7 +3,7 @@ import { audit, biasCheck, biasSessionStart } from './bias'
 import type { LedgerEvent } from './ledger'
 
 const NOW = 1_000_000_000
-const LEDGER = '/h/.claude/demerits/ledger.jsonl'
+const LEDGER = '/h/.claude/agent-score/ledger.jsonl'
 const STATE = '/h/.claude/demerits-state'
 const parents = new Map([['sub', 'lead']])
 

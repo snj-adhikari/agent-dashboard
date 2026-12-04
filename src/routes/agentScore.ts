@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'http'
-import { ingest, snapshot } from '../services/demerits'
+import { ingest, snapshot } from '../services/agentScore'
 import { readJsonBody, sendJson } from '../http'
 
-export async function handleDemerits(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export async function handleAgentScore(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     if (req.method === 'POST') {
       const body = await readJsonBody(req)

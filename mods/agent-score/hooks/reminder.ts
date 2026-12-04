@@ -38,7 +38,7 @@ function ago(ms: number): string {
 
 export function statusText(folded: Folded, agent: string): string {
   const me = folded.agents.find(a => a.agent === agent)
-  return `Points: ${me?.balance ?? START_BY_RANK.sub}  Merit: +${me?.plus ?? 0}  Demerit: -${me?.minus ?? 0}`
+  return `Agent score: ${me?.balance ?? START_BY_RANK.sub}  Merit: +${me?.plus ?? 0}  Demerit: -${me?.minus ?? 0}`
 }
 
 async function publish($: Engine, folded: Folded, agent: string): Promise<void> {
@@ -120,6 +120,7 @@ async function build($: Engine, cfg: PluginOptions): Promise<string> {
 
 export async function reminderSessionStart($: Engine, e: any, next: (e: any) => any, cfg: PluginOptions) {
   try {
+    $.ui.status(undefined)
     await build($, cfg)
   } catch {
     return next(e)

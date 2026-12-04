@@ -1,16 +1,16 @@
 {
-  "name": "demerits",
-  "version": "0.1.4",
+  "name": "agent-score",
+  "version": "0.2.0",
   "author": {
     "name": "Snj - nightwalker"
   },
-  "description": "Demerits: a points ledger for agents. Demerits and kudos from the user, auto -1 on hook blocks, strict mode for repeat offences.",
+  "description": "Agent score: a points ledger for agents. Merits and demerits from the user, auto -1 on hook blocks, strict mode for repeat offences.",
   "userConfig": {
     "ledgerDir": {
       "type": "string",
       "title": "Ledger folder",
-      "description": "Folder for ledger.jsonl, refused.jsonl and the generated points files. ~ expands to your home folder.",
-      "default": "~/.claude/demerits"
+      "description": "Folder for ledger.jsonl, refused.jsonl and the generated points files. ~ expands to your home folder. The old ~/.claude/demerits folder is still read, so scores carry over.",
+      "default": "~/.claude/agent-score"
     },
     "threshold": {
       "type": "number",

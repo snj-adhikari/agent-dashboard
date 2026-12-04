@@ -23,7 +23,7 @@ async function post($: Engine, base: string, dir: string, line: string): Promise
     return true
   }
   const res = await $.http
-    .fetch(`${base}/api/v1/demerits`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, ledgerDir: dir }) })
+    .fetch(`${base}/api/v1/agent-score`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, ledgerDir: dir }) })
     .catch(() => undefined)
   if (!res?.ok) return false
   try {

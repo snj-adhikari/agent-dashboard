@@ -22,7 +22,8 @@ export type LedgerEvent = {
   biased?: boolean
 }
 
-export const DEFAULT_LEDGER_DIR = '~/.claude/demerits'
+export const DEFAULT_LEDGER_DIR = '~/.claude/agent-score'
+export const OLD_LEDGER_DIR = '~/.claude/demerits'
 export const STATE_DIR = '~/.claude/demerits-state'
 export const LEDGER_FILE = 'ledger.jsonl'
 export const REFUSED_FILE = 'refused.jsonl'
@@ -83,7 +84,7 @@ export async function writeAtomic($: Engine, path: string, text: string): Promis
   const tmp = `${path}.${(await $.clock.now()).toString(36)}.${Math.random().toString(36).slice(2, 8)}.tmp`
   await $.fs.write(tmp, text)
   const mv = await $.process.run(['mv', '-f', tmp, path])
-  if (mv.exitCode !== 0) throw new Error(`demerits: cannot write ${path}: ${mv.stderr.trim()}`)
+  if (mv.exitCode !== 0) throw new Error(`agent-score: cannot write ${path}: ${mv.stderr.trim()}`)
 }
 
 async function readText($: Engine, path: string): Promise<string> {
@@ -111,11 +112,18 @@ export const appendArgv = (path: string, row: unknown, dirs: readonly string[] =
 
 export async function appendLine($: Engine, path: string, row: unknown, dirs: readonly string[] = []): Promise<void> {
   const r = await $.process.run(appendArgv(path, row, dirs))
-  if (r.exitCode !== 0) throw new Error(`demerits: cannot append to ${path}: ${r.stderr.trim()}`)
+  if (r.exitCode !== 0) throw new Error(`agent-score: cannot append to ${path}: ${r.stderr.trim()}`)
 }
 
 export async function read($: Engine, cfg: PluginOptions): Promise<LedgerEvent[]> {
-  return readLines<LedgerEvent>($, `${await ledgerDir($, cfg)}/${LEDGER_FILE}`)
+  const dir = await ledgerDir($, cfg)
+  const old = expandHome(OLD_LEDGER_DIR, await home($)).replace(/\/+$/, '')
+  const rows = await readLines<LedgerEvent>($, `${dir}/${LEDGER_FILE}`)
+  if (old === dir) return rows
+  const legacy = await readLines<LedgerEvent>($, `${old}/${LEDGER_FILE}`)
+  const byId = new Map<string, LedgerEvent>()
+  for (const e of [...legacy, ...rows]) byId.set(e.id, e)
+  return [...byId.values()]
 }
 
 export const normalise = (event: LedgerEvent): LedgerEvent => ({

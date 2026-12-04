@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import { blocksToolCall, ruleOfDeny } from './blocks'
 import type { LedgerEvent } from './ledger'
 
-const DIR = '/h/.claude/demerits'
+const DIR = '/h/.claude/agent-score'
 const ASK = (verb: string) => `git ${verb} needs the user's explicit go-ahead. Ask 'Shall I ${verb} <branch>?' and wait for a yes; do not ${verb} until they say so.`
 
 const DENIES = {

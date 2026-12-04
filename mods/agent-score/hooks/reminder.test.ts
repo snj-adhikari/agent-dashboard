@@ -69,7 +69,7 @@ test('tone has no threat words and stays short', () => {
 
 test('status line shows balance and week gains and losses', () => {
   const events = [ev('x', -8, HOUR), ev('y', 20, HOUR, { source: 'snj' })]
-  expect(statusText(fold(events, [], NOW, 7), 'enigma')).toBe('Points: 512  Merit: +20  Demerit: -8')
+  expect(statusText(fold(events, [], NOW, 7), 'enigma')).toBe('Agent score: 512  Merit: +20  Demerit: -8')
 })
 
 test('prompt hook adds context, silent when clean, and draws no status band', async () => {

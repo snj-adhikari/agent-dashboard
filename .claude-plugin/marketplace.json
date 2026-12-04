@@ -16,6 +16,6 @@
     { "name": "agent-orchestration", "source": "./mods/agent-orchestration" },
     { "name": "agent-more-like-you", "source": "./mods/agent-more-like-you" },
     { "name": "nepali-voice", "source": "./mods/nepali-voice" },
-    { "name": "demerits", "source": "./mods/demerits" }
+    { "name": "agent-score", "source": "./mods/agent-score" }
   ]
 }

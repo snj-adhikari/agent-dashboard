@@ -1,13 +1,13 @@
 import assert from 'assert'
-import { buildSnapshot, fold, upsertEvents, type DemeritEvent, type RegistryRow } from './services/demerits'
+import { buildSnapshot, fold, upsertEvents, type ScoreEvent, type RegistryRow } from './services/agentScore'
 
 const NOW = Date.parse('2026-10-03T12:00:00Z')
-const ev = (over: Partial<DemeritEvent>): DemeritEvent => ({ id: 'e1', ts: NOW - 1000, agent: 'bond', scope: 'agent', by: 'snj', points: -10, rule: 'tamper', reason: 'r', source: 'snj', ...over })
+const ev = (over: Partial<ScoreEvent>): ScoreEvent => ({ id: 'e1', ts: NOW - 1000, agent: 'bond', scope: 'agent', by: 'snj', points: -10, rule: 'tamper', reason: 'r', source: 'snj', ...over })
 const registry: RegistryRow[] = [{ agent: 'bond', rank: 'sub', start: 500, ts: 0 }, { agent: 'ash', rank: 'main', start: 1000, ts: 0 }]
 
-const store = new Map<string, DemeritEvent>()
+const store = new Map<string, ScoreEvent>()
 const fakeCol = {
-  bulkWrite: async (ops: { updateOne: { filter: { id: string }; update: { $setOnInsert: DemeritEvent } } }[]) => {
+  bulkWrite: async (ops: { updateOne: { filter: { id: string }; update: { $setOnInsert: ScoreEvent } } }[]) => {
     for (const { updateOne: u } of ops) if (!store.has(u.filter.id)) store.set(u.filter.id, u.update.$setOnInsert)
   }
 }

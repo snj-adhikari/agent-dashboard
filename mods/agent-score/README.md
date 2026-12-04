@@ -1,8 +1,8 @@
-# Demerits - Points for agents
+# Agent score - Points for agents
 
 A points ledger for your agents. The score is points. A merit adds points for good work; a demerit takes points off for not respecting SNJ's hooks and guards, or not doing the work. You give merits (`/kudos`) and demerits (`/demerit`), hooks take a point off when a guard blocks an agent, and finished tasks earn a merit on their own. Every agent has a balance, the team has a shared pool, and good work earns XP and levels. Repeat offences turn on strict mode for that rule. No model calls: it is plain hooks, a JSONL file and a few markdown summaries.
 
-Plugin id: `demerits`.
+Plugin id: `agent-score`.
 
 - Balance per agent: sub 500, main 1000, super 2000, fixed the first time the agent is seen.
 - Team pool: starts at 5000. Every agent event also moves the pool. `--all` moves only the pool.
@@ -11,14 +11,16 @@ Plugin id: `demerits`.
 
 ## Install
 
-- Marketplace: `claude plugin install demerits@agent-monitor`
-- Local: `claude --plugin-dir ./mods/demerits`
+- Marketplace: `claude plugin install agent-score@agent-monitor`
+- Local: `claude --plugin-dir ./mods/agent-score`
+
+Upgrading from `demerits`? See [Migration from demerits](#migration-from-demerits).
 
 ## Options (`/config`)
 
 | Option | What | Default |
 | --- | --- | --- |
-| `ledgerDir` | Folder for `ledger.jsonl`, `refused.jsonl` and the generated markdown files. `~` expands to your home folder. Point it at any folder you want to read the points in, such as a notes vault | `~/.claude/demerits` |
+| `ledgerDir` | Folder for `ledger.jsonl`, `refused.jsonl` and the generated markdown files. `~` expands to your home folder. Point it at any folder you want to read the points in, such as a notes vault. The old `~/.claude/demerits` folder is still read, so scores carry over | `~/.claude/agent-score` |
 | `threshold` | Demerits for one agent and rule inside the window that turn strict mode on | `3` |
 | `windowDays` | Days counted for strict mode and the week change | `7` |
 
@@ -31,8 +33,8 @@ Only a prompt you typed can score points (see [Human-prompt check](#human-prompt
 | `/demerit [@codename\|--all] <n> <reason>` | Demerit: takes `n` points off. No target means the current agent, with the last tool call and last answer saved as evidence. `@codename` targets another agent. `--all` moves only the team pool |
 | `/kudos [@codename\|--all] <n> <reason>` | Merit: same, adding points. Merits also add XP for the agent |
 | `/demerit undo [id]` | Reverses an event with a reversal line (XP too). No id reverses your last manual event; with an id, any event |
-| `/demerits` | This agent's points, XP, level, change over the window with merit and demerit totals, top rules and last 10 events. Anyone can run it |
-| `/demerits super @codename` | Names the super agent (rank below) |
+| `/agent-score` | This agent's points, XP, level, change over the window with merit and demerit totals, top rules and last 10 events. Anyone can run it. `/demerits` is kept as an alias |
+| `/agent-score super @codename` | Names the super agent (rank below) |
 
 The reason picks the rule: a keyword match to a known flag (see [Merit, demerit and flags](#merit-demerit-and-flags)), then a match to a slug already in the ledger, else the reason itself slugified.
 
@@ -127,7 +129,7 @@ Agents can score each other with the `points_give` tool: `target`, `points`, `re
 Ranks, highest first:
 
 - `snj`: you. Uncapped, through the commands.
-- `super`: set with `/demerits super @codename`.
+- `super`: set with `/agent-score super @codename`.
 - `main`: an agent that claimed main on a prompt you typed (the main-agent claim from agent-orchestration), or a factory lead for the developers it started (`FACTORY_LEAD`). The parent record expires after 24 hours.
 - `sub`: everyone else.
 
@@ -146,7 +148,7 @@ Run at every give and in a daily sweep. A giver who hands out merits with no mat
 
 ## Reminders, status line and guidelines
 
-- Status line: the mod draws no status band of its own. It refreshes right after every ledger event and at the end of each turn, and writes `Points: <balance>  Merit: +<week gains>  Demerit: -<week losses>` (e.g. `Points: 513  Merit: +18  Demerit: -5`) to `<state dir>/status/<session id>.json` as `{text, balance, plus, minus, merit, demerit, agent}` (`merit` and `demerit` equal `plus` and `minus`).
+- Status line: the mod draws no status band of its own, and clears any left over from an older version once on load. It refreshes right after every ledger event and at the end of each turn, and writes `Agent score: <balance>  Merit: +<week gains>  Demerit: -<week losses>` (e.g. `Agent score: 513  Merit: +18  Demerit: -5`) to `<state dir>/status/<session id>.json` as `{text, balance, plus, minus, merit, demerit, agent}` (`merit` and `demerit` equal `plus` and `minus`).
 - Session start and each prompt: a short block such as `Your points: 512 (+12). Team pool: 4980 (-20). XP 12, level 0.`, the merit and demerit guideline, the demerit rules (top 5, with counts) and any strict rules with a hint. Silent when the agent has nothing in the window.
 - New spawns (startup and clear, plus Agent-tool subagents) get the merit and demerit guideline and a short block from `guidelines.md`: three demerit rules, two merit rules and the top three good-work quotes.
 
@@ -178,15 +180,15 @@ If the guard itself fails it denies the call. Read access is not blocked.
 
 ## Server sync, API and dashboard
 
-The mod writes the JSONL first, then posts each event to the local agent-monitor server, best effort, with its `ledgerDir`. The server upserts into Mongo (`MONGO_URL`, database `agent_monitor`, collections `demerits_agents`, `demerits_events`, `demerits_pool`) and backfills from `ledger.jsonl` on start and every 5 minutes. There is no Mongo option in the mod.
+The mod writes the JSONL first, then posts each event to the local agent-monitor server, best effort, with its `ledgerDir`. The server upserts into Mongo (`MONGO_URL`, database `agent_monitor`, collections `demerits_agents`, `demerits_events`, `demerits_pool`, kept under the old names so existing points data is read without a migration) and backfills from `ledger.jsonl` on start and every 5 minutes. There is no Mongo option in the mod.
 
-- `GET /api/v1/demerits`: `{ ok, agents[{ agent, rank, balance, week, xp, level, biased }], pool{ balance, week }, events[last 50] }`. No token. Reads the ledger file with `source: "vault"` when Mongo is down.
-- `POST /api/v1/demerits`: used by the mod to send one event.
+- `GET /api/v1/agent-score`: `{ ok, agents[{ agent, rank, balance, week, xp, level, biased }], pool{ balance, week }, events[last 50] }`. No token. Reads the ledger file with `source: "vault"` when Mongo is down. `/api/v1/demerits` is kept as an alias.
+- `POST /api/v1/agent-score` (alias `/api/v1/demerits`): used by the mod to send one event.
 - Dashboard: a pool pill beside the inbox bell, points on each agent row, and a points view with the leaderboard, the events feed (scope and giver) and the biased-scoring flag.
 
 ## Human-prompt check
 
-`/demerit`, `/kudos`, `/demerit undo` and `/demerits super` run only for a prompt you typed:
+`/demerit`, `/kudos`, `/demerit undo` and `/agent-score super` run only for a prompt you typed:
 
 - The prompt comes from the composer or the bridge.
 - It does not start with a relay tag (`[subtab`, `[main `, `[monitor]`, `[agents]`, `[hook:`, `[relay `).
@@ -195,3 +197,20 @@ The mod writes the JSONL first, then posts each event to the local agent-monitor
 The check is also made when the command runs. Anything else is refused and logged to `refused.jsonl`.
 
 Limit: without a local relay guard in agent-orchestration, a relayed prompt that has no tag and no log entry reads as typed by you, so the check is weaker than it looks. Auto-points use the same check on your prompts and keep their evidence so a wrong award can be undone.
+
+## Migration from demerits
+
+This mod was called `demerits`. Points data is kept, so upgrading is just a reinstall.
+
+1. Uninstall the old plugin: `claude plugin uninstall demerits@agent-monitor`.
+2. Install this one: `claude plugin install agent-score@agent-monitor`.
+3. Restart Claude Code to load it.
+
+Your scores carry over with no manual step:
+
+- The old ledger folder `~/.claude/demerits` is still read alongside the new default `~/.claude/agent-score` (events are merged by id). New events are written to the new folder.
+- The state folder `~/.claude/demerits-state` (registry, super agent, parents, counters) is unchanged.
+- The server reads the same Mongo collections (`demerits_events`, `demerits_agents`, `demerits_pool`), so the dashboard shows full history.
+- The old API path `/api/v1/demerits` still works, so an already-running dashboard and agent-cuckoo keep posting.
+
+If you set a custom `ledgerDir` before, keep it: nothing moves.

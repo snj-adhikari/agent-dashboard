@@ -3,7 +3,7 @@ import { describeCall, parseScore, runCommand } from './commands'
 import { isHumanPrompt } from './human'
 import type { LedgerEvent } from './ledger'
 
-const DIR = '/h/.claude/demerits'
+const DIR = '/h/.claude/agent-score'
 const SHELL = 'git ' + 'commit -m wip'
 const mem = { lastTool: `Bash ${SHELL}`, lastAssistant: 'x'.repeat(500) }
 const typed = (command: string, args: string) => ({ command, args, origin: { kind: 'composer' } })
@@ -179,5 +179,5 @@ test('/demerit updates the status file immediately and draws no band', async () 
   const w = world()
   await runCommand(w.$, {}, mem, typed('demerit', '3 committed without asking'))
   expect(w.statuses).toEqual([])
-  expect(JSON.parse(w.files('/h/.claude/demerits-state/status/s1.json'))).toEqual({ text: 'Points: 497  Merit: +0  Demerit: -3', balance: 497, plus: 0, minus: 3, merit: 0, demerit: 3, agent: 's1' })
+  expect(JSON.parse(w.files('/h/.claude/demerits-state/status/s1.json'))).toEqual({ text: 'Agent score: 497  Merit: +0  Demerit: -3', balance: 497, plus: 0, minus: 3, merit: 0, demerit: 3, agent: 's1' })
 })

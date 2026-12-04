@@ -43,8 +43,8 @@ test('a missing trailing newline and a corrupt line do not break the ledger', ()
 test('ledgerDir option is honoured, ~ expands, default applies when unset', () => {
   expect(resolveLedgerDir({ ledgerDir: '/abs/dir/' }, '/h')).toBe('/abs/dir')
   expect(resolveLedgerDir({ ledgerDir: '~/notes/points' }, '/h')).toBe('/h/notes/points')
-  expect(resolveLedgerDir({}, '/h')).toBe('/h/.claude/demerits')
-  expect(resolveLedgerDir({ ledgerDir: '  ' }, '/h')).toBe('/h/.claude/demerits')
+  expect(resolveLedgerDir({}, '/h')).toBe('/h/.claude/agent-score')
+  expect(resolveLedgerDir({ ledgerDir: '  ' }, '/h')).toBe('/h/.claude/agent-score')
 })
 
 test('a reason matching a seeded rule or a known slug reuses it', () => {

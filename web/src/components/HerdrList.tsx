@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { HerdrAgent } from '../types'
-import { api, signed, type DemeritAgent, type DemeritsResponse } from '../api'
+import { api, signed, type ScoreAgent, type AgentScoreResponse } from '../api'
 import { Button, CardMeta, CardPath } from './Card'
 import { EmptyState } from './EmptyState'
 
@@ -11,7 +11,7 @@ const STATUS: Record<string, { symbol: string; className: string }> = {
   idle: { symbol: '○', className: 'text-slate-400' }
 }
 
-function HerdrCard({ agent, points }: { agent: HerdrAgent; points?: DemeritAgent }) {
+function HerdrCard({ agent, points }: { agent: HerdrAgent; points?: ScoreAgent }) {
   const [expanded, setExpanded] = useState(false)
   const [screen, setScreen] = useState('')
   const [prompt, setPrompt] = useState('')
@@ -139,7 +139,7 @@ const scopeRank = (inScope: HerdrAgent[]): number => {
   return i < 0 ? -1 : i
 }
 
-export function HerdrList({ agents, empty, points }: { agents: HerdrAgent[]; empty: string; points?: DemeritsResponse | null }) {
+export function HerdrList({ agents, empty, points }: { agents: HerdrAgent[]; empty: string; points?: AgentScoreResponse | null }) {
   const byAgent = new Map((points?.agents ?? []).map((a) => [a.agent, a]))
   if (!agents.length) return <EmptyState label={empty} />
   const scopes = groupBy(agents, (a) => a.display || a.session).sort(([, a], [, b]) => scopeRank(a) - scopeRank(b))
