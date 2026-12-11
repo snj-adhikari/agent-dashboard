@@ -5,6 +5,7 @@ const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
 const MCP_WRITE = /write|edit|move|create|delete|append/i
 const PATH_KEYS = ['file_path', 'notebook_path', 'path']
 const FIXED = ['~/.claude/demerits', '~/.claude/demerits-state', '~/.claude/agent-orchestration/main', '~/.claude/agent-orchestration/runs', '~/.cache/factory']
+const HANDOFF = /^\/\.claude\/agent-orchestration\/runs\/[^/]+\/(summary\.md|done)$/
 const WRITERS = new Set(['tee', 'mv', 'rm', 'truncate', 'install', 'ln', 'dd', 'shred'])
 
 export type Guarded = { home: string; roots: string[]; suffix: string }
@@ -29,6 +30,7 @@ export function touches(arg: string, g: Guarded): boolean {
   const path = arg.trim()
   if (!path) return false
   const abs = resolve(path, g.home)
+  if (abs.startsWith(g.home) && HANDOFF.test(abs.slice(g.home.length))) return false
   if (g.roots.some(r => abs === r || abs.startsWith(`${r}/`))) return true
   if (abs.startsWith('/')) return false
   return !!g.suffix && (abs === g.suffix || abs.startsWith(`${g.suffix}/`))

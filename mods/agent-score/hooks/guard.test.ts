@@ -3,6 +3,20 @@ import { expect, mock, test } from 'claude-code/testing'
 const LEDGER = '/h/vault/Agents/points'
 const OPTIONS = { ledgerDir: '~/vault/Agents/points' }
 
+test('sub-tab hand-off files under agent-orchestration runs are allowed', { options: OPTIONS }, async ($, on) => {
+  mock.env(on, { HOME: '/h' })
+  on('tool.call', () => ({ result: {}, text: 'ok' }))
+  const runs = '/h/.claude/agent-orchestration/runs/ab12'
+  for (const name of ['summary.md', 'done']) {
+    const r = await $.tool.call({ tool: 'Write', file_path: `${runs}/${name}` } as never)
+    expect(r.deny).toBeUndefined()
+  }
+  const meta = await $.tool.call({ tool: 'Write', file_path: `${runs}/meta.json` } as never)
+  expect(meta.deny).toMatch(/agent-score/)
+  const nested = await $.tool.call({ tool: 'Write', file_path: `${runs}/x/summary.md` } as never)
+  expect(nested.deny).toMatch(/agent-score/)
+})
+
 test('Write and Edit are denied on the ledger and allowed elsewhere', { options: OPTIONS }, async ($, on) => {
   mock.env(on, { HOME: '/h' })
   on('tool.call', () => ({ result: {}, text: 'ok' }))
