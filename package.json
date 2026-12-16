@@ -22,6 +22,6 @@
   "dependencies": {
     "dotenv": "^17.4.2",
     "mongodb": "^7.10.0",
-    "web-push": "^3.6.7"
+    "web-push": "^4.0.0"
   }
 }
