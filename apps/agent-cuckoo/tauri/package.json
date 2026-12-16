@@ -11,12 +11,12 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "lucide": "^1.91.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1",
+    "@tauri-apps/cli": "~2.12.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
