@@ -29,4 +29,4 @@ tauri-plugin-global-shortcut = "2"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
-xcap = "0.7"
+xcap = "0.10"
