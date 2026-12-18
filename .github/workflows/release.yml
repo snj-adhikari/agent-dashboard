@@ -126,3 +126,20 @@ jobs:
 
       - name: Upload
         run: gh release upload "$TAG" apps/agent-cuckoo/dist/*.AppImage apps/agent-cuckoo/dist/*.deb --clobber
+
+  extensions:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Zip and upload extensions
+        run: |
+          for d in extensions/*/; do
+            [ -f "$d/manifest.json" ] || continue
+            bash extensions/release-zip.sh "$d" "" dist
+          done
+          gh release upload "$TAG" dist/*.zip --clobber

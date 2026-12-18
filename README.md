@@ -464,6 +464,8 @@ npm run settings:import -- --repo-dirs ~/code,~/projects --vault ~/notes --displ
 - Run Sync public repo by hand with `major` ticked to force a major bump.
 - Titles read `Release - 5 Nov 2026 - 1.0.0` (Sydney date).
 - Notes list the change under New, Fixes or Other, a Mods table of version bumps, and a compare link to the previous release.
+- Each release also carries every Chrome extension as `<extension>-v<manifest version>.zip` (unzip, then **Load unpacked**).
+- To release one extension on its own, push a tag `<extension>-v<manifest version>` (e.g. `njw-analytic-blocker-v0.4.1`) to the public mirror, or publish a release with that tag. The Extension release workflow attaches its zip and fails if the tag and `manifest.json` version differ.
 - Dry run: `.github/scripts/next-version.sh v1.0.9`, `.github/scripts/release-title.sh 1.1.0`, `.github/scripts/release-notes.sh . "HEAD~1" HEAD "feat: example" https://github.com/OWNER/REPO v1.1.0`
 
 ```mermaid
@@ -485,6 +487,7 @@ flowchart LR
 | `npm run check:hooks` | hook validation, prompt hygiene, shell quoting |
 | `.github/scripts/release-notes.sh . PREV HEAD TITLE URL TAG` | dry run of the release notes |
 | `.github/scripts/release-version.test.sh` | version bump and release title tests |
+| `extensions/release-zip.sh extensions/<name> [tag]` | dry run of an extension release zip into `dist/` |
 | `.github/scripts/licence-check.sh .` | third-party text ships with its `LICENSE` and `NOTICE` (CI on every PR) |
 
 ## Security

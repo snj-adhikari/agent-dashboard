@@ -1,0 +1,35 @@
+name: Extension release
+
+on:
+  push:
+    tags: ['*-v[0-9]*']
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extension-release-${{ github.event.release.tag_name || github.ref_name }}
+
+jobs:
+  zip:
+    if: github.event_name == 'push' || contains(github.event.release.tag_name, '-v')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build zip
+        run: |
+          ext="${TAG%-v*}"
+          [ -f "extensions/$ext/manifest.json" ] || { echo "::error::No extension at extensions/$ext"; exit 1; }
+          echo "ZIP=$(bash extensions/release-zip.sh "extensions/$ext" "$TAG" dist)" >> "$GITHUB_ENV"
+
+      - name: Publish
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes "Unzip, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the unzipped folder."
+          gh release upload "$TAG" "$ZIP" --clobber
