@@ -22,6 +22,14 @@
     .time { margin-left: auto; color: var(--muted); white-space: nowrap; }
     .url { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; overflow-wrap: anywhere; }
     .empty { padding: 16px 12px; color: var(--muted); }
+    #sites { padding: 8px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+    #sites h2 { font-size: 12px; margin: 0; color: var(--muted); font-weight: 600; }
+    #site-list li { display: flex; gap: 6px; align-items: center; padding: 3px 0; border: 0; }
+    #site-list .host { flex: 1; overflow-wrap: anywhere; }
+    #site-list .ok { color: var(--muted); font-size: 11px; }
+    #add { display: flex; gap: 6px; }
+    #add input { flex: 1; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+    #current { justify-self: start; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -33,10 +41,19 @@
       <option value="all">All tabs</option>
     </select>
     <button id="clear">Clear</button>
-    <button id="sites">Sites</button>
   </header>
+  <section id="sites">
+    <h2>Sites</h2>
+    <ul id="site-list"></ul>
+    <button id="current" hidden></button>
+    <form id="add">
+      <input id="site" placeholder="example.com" required>
+      <button>Add</button>
+    </form>
+  </section>
   <div id="summary"></div>
   <ul id="log"></ul>
+  <script src="cookies.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

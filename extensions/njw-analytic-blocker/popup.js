@@ -1,13 +1,53 @@
 const list = document.getElementById('log')
 const summary = document.getElementById('summary')
 const scope = document.getElementById('scope')
+const siteList = document.getElementById('site-list')
+const addCurrent = document.getElementById('current')
+const origins = (site) => ({ origins: [`*://*.${site}/*`] })
 let tabId = -1
+let current = ''
+let sites = []
 
 function el(tag, className, text) {
   const e = document.createElement(tag)
   if (className) e.className = className
   if (text) e.textContent = text
   return e
+}
+
+function button(text, onClick) {
+  const b = el('button', '', text)
+  b.onclick = onClick
+  return b
+}
+
+/** Saves before asking for host access: Chrome can close the popup while its permission prompt is open. */
+function addSite(site) {
+  if (!site) return
+  if (!sites.includes(site)) chrome.storage.sync.set({ sites: [...sites, site] })
+  chrome.permissions.request(origins(site)).then(renderSites, () => {})
+}
+
+async function renderSites() {
+  sites = (await chrome.storage.sync.get('sites')).sites || []
+  const items = await Promise.all(
+    sites.map(async (site) => {
+      const li = el('li')
+      li.append(el('span', 'host', site))
+      if (await chrome.permissions.contains(origins(site))) li.append(el('span', 'ok', 'access granted'))
+      else li.append(button('Grant access', () => chrome.permissions.request(origins(site)).then(renderSites, () => {})))
+      li.append(
+        button('Remove', () => {
+          chrome.permissions.remove(origins(site))
+          chrome.storage.sync.set({ sites: sites.filter((s) => s !== site) })
+        })
+      )
+      return li
+    })
+  )
+  siteList.replaceChildren(...items)
+  addCurrent.hidden = !current || onSite(current, sites)
+  addCurrent.textContent = `+ Add ${current}`
 }
 
 async function render() {
@@ -40,14 +80,25 @@ async function render() {
 }
 
 document.getElementById('title').textContent = chrome.runtime.getManifest().name
-document.getElementById('sites').onclick = () => chrome.runtime.openOptionsPage()
+addCurrent.onclick = () => addSite(current)
+document.getElementById('add').onsubmit = (e) => {
+  e.preventDefault()
+  const input = document.getElementById('site')
+  addSite(toSite(input.value))
+  input.value = ''
+}
 document.getElementById('clear').onclick = async () => {
   await chrome.storage.session.set({ log: [] })
   for (const t of await chrome.tabs.query({})) chrome.action.setBadgeText({ tabId: t.id, text: '' })
 }
 scope.onchange = render
-chrome.storage.onChanged.addListener((changes, area) => area === 'session' && changes.log && render())
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'session' && changes.log) render()
+  if (area === 'sync' && changes.sites) renderSites()
+})
 chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   tabId = tab?.id ?? -1
+  current = toSite(tab?.url)
   render()
+  renderSites()
 })

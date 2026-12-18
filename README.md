@@ -1,8 +1,13 @@
 # Agent Dashboard - The one place to Visualise AI
 
-Live dashboard of git worktrees, terminal tabs (cmux or tmux) and bare agent CLI processes (Claude Code, Copilot, Codex, etc.) across your repo folders.
+Live dashboard of git worktrees, terminal tabs (cmux, tmux, herdr) and agent CLI processes (Claude Code, Copilot, Codex, etc.) across your repo folders.
 
 ![home](docs/home.png)
+
+- **Home:** repos, worktrees, tabs and agents as a live graph; send prompts, read output, open sessions.
+- **Dex:** every herdr agent as a pixel creature living in its workspace's house.
+
+![dex](docs/dex.png)
 
 ## agent-cuckoo
 
@@ -95,7 +100,7 @@ npm start
 
 ### Step 6: Run the onboarding wizard
 
-Open http://localhost:5818. The first run opens the wizard; re-run it any time from the Setup page.
+Open http://localhost:5818. The first run opens the wizard; re-run it any time from **Run setup guide again** on the Setup page.
 
 ![setup](docs/setup.png)
 
@@ -156,7 +161,7 @@ Open http://localhost:5818. The first run opens the wizard; re-run it any time f
 | --- | --- |
 | Mod, marketplace | `/plugin install <name> --marketplace snj-adhikari/agent-dashboard` |
 | Mod, Plugin page | **Add to this device** copies the mod to `~/.claude/skills/<name>`; **Download** gets a zip |
-| Chrome extension | open `chrome://extensions`, enable Developer mode, **Load unpacked**, pick the extension folder |
+| Chrome extension | download `<extension>-v<version>.zip` from [releases](https://github.com/snj-adhikari/agent-dashboard/releases), unzip, then `chrome://extensions` -> Developer mode -> **Load unpacked** |
 | Blocker card | **Add to this device** copies the extension, opens `chrome://extensions` and puts the folder path on the clipboard |
 
 ![plugin](docs/plugin.png)
@@ -301,10 +306,13 @@ The quickest way is **Setup > Phone access (Tailscale)** in the dashboard: it ch
 | --- | --- |
 | Home | graph of repos, worktrees, tabs, agents; spawn or delete worktrees |
 | History | MongoDB activity timeline (day, week, month) and session list |
+| Learning | what the writing-voice learner captured and learnt, by source and audience |
 | Vault | notes folder tree and graph (hidden until a vault path is set) |
+| Dex | herdr agents as creatures, grouped into houses per workspace |
 | Hooks | poll, gate and queue state; start a ticket by key |
 | Plugin | mods and extensions: download or add to this device |
 | Setup | settings and the onboarding wizard |
+| Points | agent leaderboard and team pool (click the points pill) |
 
 ### Worktree bulk delete
 

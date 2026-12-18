@@ -81,7 +81,7 @@ function ImportButton({ name, kind }: { name: string; kind: Plugin['kind'] }) {
       const r = await api.importPlugin(name)
       const done =
         kind === 'chrome'
-          ? `Copied to ${r.path} (path is on your clipboard). In the chrome://extensions tab: Developer mode on, Load unpacked, Cmd+Shift+G, paste. Already loaded? Press its reload icon. Edit blocked sites later on the extension's options page.`
+          ? `Copied to ${r.path} (path is on your clipboard). In the chrome://extensions tab: Developer mode on, Load unpacked, Cmd+Shift+G, paste. Already loaded? Press its reload icon. Edit blocked sites later in the extension's popup.`
           : `Added to ${r.path}. New sessions load it; restart open ones.`
       setState(r.ok ? { ok: true, msg: done } : { msg: r.error })
     } catch (e) {
@@ -109,7 +109,7 @@ function blockerPlugin(name: string, sites: string[]): Plugin {
     name: BLOCKER,
     kind: 'chrome',
     title: name,
-    blurb: `Chrome extension that blocks analytics, tag manager, ad and tracking requests on the sites you choose${sites.length ? ` (${sites.join(', ')})` : ''}. Set sites in Setup or on the extension's options page. Chrome extension, not a session plugin.`,
+    blurb: `Chrome extension that blocks analytics, tag manager, ad and tracking requests on the sites you choose${sites.length ? ` (${sites.join(', ')})` : ''}. Set sites in Setup or in the extension's popup. Chrome extension, not a session plugin.`,
     steps: [{ title: 'Or install the zip', code: `unzip ${BLOCKER}.zip -d ${BLOCKER}\nchrome://extensions -> Developer mode -> Load unpacked -> ${BLOCKER}` }]
   }
 }

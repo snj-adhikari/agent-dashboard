@@ -2,7 +2,7 @@ const assert = require('assert')
 const rules = require('./rules.json')
 const manifest = require('./manifest.json')
 const config = require('./config.json')
-const { isTracking, onSite } = require('./cookies')
+const { isTracking, onSite, toSite } = require('./cookies')
 const { CLAUDE_GROUP, buildRules } = require('./scope')
 const { describe } = require('./blocked')
 
@@ -18,7 +18,7 @@ assert.ok(strip.action.redirect.transform.queryTransform.removeParams.includes('
 
 assert.ok(Array.isArray(config.sites) && config.sites.every((s) => typeof s === 'string'))
 assert.ok(!manifest.declarative_net_request && !manifest.content_scripts)
-assert.ok(manifest.permissions.includes('storage') && manifest.options_ui.page === 'options.html')
+assert.ok(manifest.permissions.includes('storage') && !manifest.options_ui)
 assert.ok(manifest.optional_host_permissions.length && !manifest.host_permissions)
 
 const sites = ['example.com', 'shop.test']
@@ -56,4 +56,6 @@ assert.strictEqual(describe('https://api.useinsider.com/x').kind, 'Insider')
 assert.strictEqual(describe('https://cdn.vendor.test/beacon').kind, 'Third-party request')
 assert.strictEqual(describe('https://example.com/?gclid=1&fbclid=2&q=car', { redirect: true }).detail, 'gclid, fbclid')
 assert.ok(manifest.permissions.includes('declarativeNetRequestFeedback') && manifest.action.default_popup === 'popup.html')
+for (const [input, want] of [['Example.com', 'example.com'], ['https://www.example.com/a?b=1', 'example.com'], ['*.shop.example.com', 'shop.example.com'], ['chrome://extensions', ''], ['localhost', ''], ['', '']])
+  assert.strictEqual(toSite(input), want, input)
 console.log(`ok: ${rules.length} rules`)

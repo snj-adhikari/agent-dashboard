@@ -60,10 +60,7 @@ chrome.cookies.onChanged.addListener(({ removed, cookie }) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.sites) sync().then(purgeAll)
 })
-chrome.runtime.onInstalled.addListener(({ reason }) => {
-  seed().then(sync).then(purgeAll)
-  if (reason === 'install') chrome.runtime.openOptionsPage()
-})
+chrome.runtime.onInstalled.addListener(() => seed().then(sync).then(purgeAll))
 chrome.runtime.onStartup.addListener(() => seed().then(sync).then(purgeAll))
 chrome.declarativeNetRequest.onRuleMatchedDebug?.addListener(record)
 chrome.action.setBadgeBackgroundColor({ color: '#7c3aed' })

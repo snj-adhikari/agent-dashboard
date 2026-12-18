@@ -491,7 +491,7 @@ export function SetupPage({ wizard, onClose, onRunGuide }: { wizard?: boolean; o
             />
           </Field>
           <p className="mb-2 text-[11px] text-slate-500">
-            These are written when you add the extension from the Plugin page. Once installed, you can also edit sites on the extension's options page.
+            These are written when you add the extension from the Plugin page. Once installed, you can also edit sites in the extension's popup.
           </p>
         </Section>
       </fieldset>
