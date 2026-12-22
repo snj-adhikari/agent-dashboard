@@ -74,11 +74,12 @@ node -v && git --version
 ```bash
 git clone https://github.com/snj-adhikari/agent-dashboard.git
 cd agent-dashboard
-npm install
-npm run build   # web (Vite/React/Tailwind), then server (tsc)
+npm run setup   # npm install, build, then asks which Claude Code mods to install
 ```
 
 - Expect `dist/` and `web/dist/` to be created.
+- The mods question takes **all**, **select** (numbers, ranges or names) or **none**. Mods you already have are updated.
+- Updating an existing install: `git pull && npm run setup`, then restart the dashboard.
 
 ### Step 4: Configure
 
@@ -159,7 +160,8 @@ Open http://localhost:5818. The first run opens the wizard; re-run it any time f
 
 | Item | How |
 | --- | --- |
-| Mod, marketplace | `/plugin install <name> --marketplace snj-adhikari/agent-dashboard` |
+| Mods, all or a selection | `npm run setup:mods` asks; `-- --all`, `-- --only factory,agent-score` and `-- --list` skip the question |
+| One mod, marketplace | `/plugin install <name> --marketplace snj-adhikari/agent-dashboard` |
 | Mod, Plugin page | **Add to this device** copies the mod to `~/.claude/skills/<name>`; **Download** gets a zip |
 | Chrome extension | download `<extension>-v<version>.zip` from [releases](https://github.com/snj-adhikari/agent-dashboard/releases), unzip, then `chrome://extensions` -> Developer mode -> **Load unpacked** |
 | Blocker card | **Add to this device** copies the extension, opens `chrome://extensions` and puts the folder path on the clipboard |
@@ -221,6 +223,7 @@ agent-dashboard/
 │   ├── njw-analytic-blocker/     GTA - Blocker
 │   └── agent-reviewer/          Agent Reviewer 007
 ├── docs/                         screenshots
+├── scripts/                      mods installer (`npm run setup:mods`)
 ├── prompts/                      copy-paste prompts for guided setup
 ├── .claude-plugin/               marketplace manifest
 ├── hooks.config.example.json     hooks config template
@@ -491,6 +494,9 @@ flowchart LR
 | `npm run build` | web, then server |
 | `npm run build:web` / `build:server` | one half only |
 | `npm run dev` | build, then start |
+| `npm run setup` | install, build, then the mods question |
+| `npm run setup:mods` | the mods question only |
+| `npm run test:setup` | mods installer tests |
 | `npm run check` | build server, run `dist/check.js` |
 | `npm run check:hooks` | hook validation, prompt hygiene, shell quoting |
 | `.github/scripts/release-notes.sh . PREV HEAD TITLE URL TAG` | dry run of the release notes |
