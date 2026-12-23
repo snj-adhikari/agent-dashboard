@@ -33,6 +33,16 @@ function readPlist(file: string): Plain {
   return JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', expand(file)], { encoding: 'utf8' }))
 }
 
+/** Own error text, because the JSON.parse message quotes part of the file. */
+function readHooksConfig(file: string): Settings['hooks'] {
+  const text = fs.readFileSync(file, 'utf8')
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new Error(`Not valid JSON: ${file}`)
+  }
+}
+
 function servicePatch(file: string): Settings['service'] {
   const plist = readPlist(file)
   const args = (plist.ProgramArguments as string[]) || []
@@ -86,7 +96,7 @@ function buildSeed(a: Record<string, string | boolean>): { seed: Partial<Setting
     done('atlassian')
   }
   const hooksPath = expand(str('hooks-config') || path.join(REPO_ROOT, 'hooks.config.json'))
-  if (fs.existsSync(hooksPath)) seed.hooks = JSON.parse(fs.readFileSync(hooksPath, 'utf8'))
+  if (fs.existsSync(hooksPath)) seed.hooks = readHooksConfig(hooksPath)
   return { seed, steps }
 }
 
@@ -99,16 +109,29 @@ function merge(existing: unknown, seed: unknown, force: boolean): unknown {
     for (const k of Object.keys(seed)) out[k] = merge(existing[k], seed[k], force)
     return out
   }
+  if (isEmpty(seed) && existing !== undefined) return existing
   return force || isEmpty(existing) ? seed : existing
 }
 
-function diff(before: Plain, after: Plain, prefix = ''): string[] {
+const SECRET_KEY = /token|secret|passw(or)?d|credential|authorization|(api|private|access)[-_ ]?key/i
+const isSecret = (key: string): boolean => key !== 'secretEnvNames' && SECRET_KEY.test(key)
+
+/** Copy for printing only: every value under a secret-looking key becomes "(hidden)"; empty values stay visible. */
+function masked(value: unknown, secret = false): unknown {
+  if (Array.isArray(value)) return value.map((v) => masked(v, secret))
+  if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, masked(v, secret || isSecret(k))]))
+  return secret && ((typeof value === 'string' && value) || typeof value === 'number') ? '(hidden)' : value
+}
+
+function diff(before: Plain, after: Plain, prefix = '', secret = false): string[] {
   const lines: string[] = []
   for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const key = prefix + k
-    if (isObject(before[k]) && isObject(after[k])) lines.push(...diff(before[k] as Plain, after[k] as Plain, key + '.'))
+    const hide = secret || isSecret(k)
+    const show = (v: unknown): string | undefined => JSON.stringify(masked(v, hide))
+    if (isObject(before[k]) && isObject(after[k])) lines.push(...diff(before[k] as Plain, after[k] as Plain, key + '.', hide))
     else if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) {
-      lines.push(`~ ${key}: ${JSON.stringify(before[k]) ?? '(unset)'} -> ${JSON.stringify(after[k])}`)
+      lines.push(`~ ${key}: ${show(before[k]) ?? '(unset)'} -> ${show(after[k])}`)
     }
   }
   return lines
@@ -130,7 +153,7 @@ async function main(): Promise<void> {
   merged.completedSteps = SETUP_STEPS.filter((s) => completed.has(s))
 
   console.error(diff(existing as Plain, merged as Plain).join('\n') || 'No changes')
-  console.log(JSON.stringify(merged, null, 2))
+  console.log(JSON.stringify(masked(merged), null, 2))
   if (args['dry-run']) return
   await saveSettings(merged)
   console.error('Saved')

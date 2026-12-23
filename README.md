@@ -110,7 +110,7 @@ Open http://localhost:5818. The first run opens the wizard; re-run it any time f
 | MongoDB | reachability check, install help | yes (later steps stay locked) |
 | Repo folders | directories scanned one level deep for git repos | yes |
 | Profile | display name, GitHub handle, PR skill names | no |
-| Vault | notes folder; Vault page is hidden when unset | no |
+| Vault | notes folder; Vault page is empty when unset | no |
 | Atlassian + hooks | site, Repository field, work types, project-to-repo mappings, base-branch rules, usage-state file | no |
 | LaunchAgent | generates and installs the service plist | no |
 | Blocker sites | domains the Chrome blocker applies to | no |
@@ -310,12 +310,28 @@ The quickest way is **Setup > Phone access (Tailscale)** in the dashboard: it ch
 | Home | graph of repos, worktrees, tabs, agents; spawn or delete worktrees |
 | History | MongoDB activity timeline (day, week, month) and session list |
 | Learning | what the writing-voice learner captured and learnt, by source and audience |
-| Vault | notes folder tree and graph (hidden until a vault path is set) |
+| Vault | notes folder tree and graph (empty until a vault path is set) |
 | Dex | herdr agents as creatures, grouped into houses per workspace |
 | Hooks | poll, gate and queue state; start a ticket by key |
 | Plugin | mods and extensions: download or add to this device |
 | Setup | settings and the onboarding wizard |
 | Points | agent leaderboard and team pool (click the points pill) |
+
+### Obsidian vault
+
+Keep project knowledge in a folder of Markdown notes and see it on the Vault page.
+
+1. Ask Claude Code to "set up an Obsidian vault" with the `dev-kit` mod installed. It asks for the folder, then creates what is missing and writes the guide. It asks before creating or installing anything.
+2. Set the folder in **Setup > Vault**. If none is set yet, you can run `npm run settings:import -- --vault ~/notes` instead, then restart the dashboard.
+3. Open http://localhost:5818/vault for the link graph and the files.
+
+| Say | What happens |
+| --- | --- |
+| "save this to the vault" | the source goes to `raw/`, the facts to linked `wiki/` pages |
+| "ask the vault ..." | an answer with links, kept in `output/` when useful |
+| "tidy the vault" | finds broken links, lonely pages, old facts and contradictions |
+
+Layout, install and the exact steps: [`setup-learning`](mods/dev-kit/skills/setup-learning/SKILL.md).
 
 ### Worktree bulk delete
 
@@ -343,7 +359,7 @@ Mods are Claude Code plugins listed in [`.claude-plugin/marketplace.json`](.clau
 | [Factory - The AI delivery team (`factory`)](mods/factory/README.md) | `/factory <goal>`: grills you one question at a time, then runs a product team when requirements are unclear, a tech lead, researchers, planner, developers and QA unattended | marketplace, or `claude --plugin-dir ./mods/factory --model opus` |
 | [Guards - No force pushes, no surprises (`guards`)](mods/guards/README.md) | blocks force pushes, commits or pushes on protected branches (`GUARDS_PROTECTED_BRANCHES`, default main, master, develop, staging) and `rm -rf` on root, home or parent | marketplace, or `claude --plugin-dir ./mods/guards` |
 | [Stranger Danger - Only your words are orders (`stranger-danger`)](mods/stranger-danger/README.md) | regex scan of what other people wrote in Slack, Jira, MCP, web and `gh` reads for injected instructions; flags them as "`<author>` is asking for X, shall I do it?" and asks before any external post that follows; knows you from git, `gh`, Jira and Slack sign-ins and never scans your own words | marketplace, or `claude --plugin-dir ./mods/stranger-danger` |
-| [Dev Kit - Set up once, ship faster (`dev-kit`)](mods/dev-kit/README.md) | skills: `setup-claude` (rules, permissions, mods), `setup-learning` (memory and notes), `setup-guards`, `dev-task` and `qa-task` (end to end with approval gates) | marketplace, or `claude --plugin-dir ./mods/dev-kit` |
+| [Dev Kit - Set up once, ship faster (`dev-kit`)](mods/dev-kit/README.md) | skills: `setup-claude` (rules, permissions, mods), `setup-learning` (memory and an Obsidian vault), `setup-guards`, `dev-task` and `qa-task` (end to end with approval gates) | marketplace, or `claude --plugin-dir ./mods/dev-kit` |
 | [Agent Kit - The orchestrator's toolbox (`agent-kit`)](mods/agent-kit/README.md) | skills: `agent-orchestrator` (controller for multi-repo, multi-tab agents on cmux, herdr, tmux, zellij or WezTerm), `agent-worktree` (new worktree in its own cmux tab), `agent-spin` (quick herdr agent, factory run or space on a repo), `agent-pr` (PR body from the repo's template), `agent-artifact` (Artifact page layouts), `agent-jira-reply` (threaded Jira replies), `agent-dashboard` (start this dashboard) | Plugin page, marketplace, or `claude --plugin-dir ./mods/agent-kit` |
 | [Gatekeeper - Nothing ships without your yes (`agent-hooks`)](mods/agent-hooks/README.md) | hooks: commit/push go-ahead gate, signature trailer, no Claude attribution, `agent-pr` gate on `gh pr create`, comment style, Jira estimates on Dev subtasks, read-only AWS, prod browser guard, branch names | marketplace, or `claude --plugin-dir ./mods/agent-hooks` |
 | [Device Lab - Real phones, real taps (`agent-device-qa`)](mods/agent-device-qa/README.md) | skill: test a page on a real Android phone, iOS simulator Safari, Mac Safari, Mac Chrome widths and a real iPhone; setup doctor, non-throwing dataLayer logger, scripted clicks, screenshots, device x scenario report | marketplace, or `claude --plugin-dir ./mods/agent-device-qa` |

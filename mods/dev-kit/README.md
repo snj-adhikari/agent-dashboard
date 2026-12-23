@@ -15,7 +15,7 @@ Plugin id: `dev-kit`.
 | Skill | What it does |
 | --- | --- |
 | `setup-claude` | Reads `~/.claude` and installed mods, interviews you one question at a time, drafts `~/.claude/CLAUDE.md` rules and a read-only permissions allowlist, then offers `guards`, `setup-learning`, `stop-slop` and `agent-monitor-hook`. Shows every diff before writing. |
-| `setup-learning` | Sets up Claude memory and an optional notes folder (`Daily/`, `Projects/<repo>/raw/`, `Projects/<repo>/wiki/index.md` and `log.md`) plus `CLAUDE.md` rules for when to read and write them. |
+| `setup-learning` | Sets up Claude memory and an optional Obsidian vault (`raw/`, `wiki/`, `output/`, `projects/`, `initiatives/`, `todo/`), its Save, Ask and Tidy jobs, the dashboard's Vault page, and `CLAUDE.md` rules for when to read and write. |
 | `setup-guards` | Installs the `guards` mod, sets `GUARDS_PROTECTED_BRANCHES` if wanted, then builds and tests any extra hook rules you ask for. |
 | `dev-task` | Ticket to ready-to-review PR in an isolated worktree: understand, plan (gate 1), implement and test, review, commit (gate 2), PR (gate 3). Offers `/factory` for large tasks. |
 | `qa-task` | Builds a test plan from the acceptance criteria, runs the repo's checks and browser checks on non-production URLs, and reports pass or fail per criterion with evidence. Never edits source. |
