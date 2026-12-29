@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { approved, briefTitle, parseArgs, sha256 } from './register'
+import { approved, briefTitle, parseArgs, sha256, stops } from './register'
 
 test('/factory brief runs the product team only for unclear requirements and the tech lead every run', async ($, on) => {
   const submitted: string[] = []
@@ -399,4 +399,98 @@ test('inside herdr the report goes to the target pane: logged first, then typed 
   expect(runs.at(-1)).toEqual(['herdr', 'pane', 'send-keys', 'w1:p1', 'enter'])
   const flat = typed.map(r => r[4]).join('')
   expect(JSON.parse(runs[logged][5]).sha256).toBe(await sha256(flat))
+})
+
+const HOOK_RULE = '"A hook denial is final. Never edit, disable or get around a hook, never do the blocked action another way, and never add text a hook blocks. If the denial says how to fix the command, do that. Otherwise stop that step and report the hook\'s exact message."'
+const commit = { tool: 'Bash', command: 'git commit -m x' } as never
+const typed = (text: string) => ({ text, origin: { kind: 'composer' } }) as never
+
+test('subagent developers get the hook rule, and the lead gets the commit gate rules', async ($, on) => {
+  const w = world(on, {})
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  const b = w.submitted[0]
+  expect(b).toContain(HOOK_RULE)
+  expect(b).toContain('put the hook rule below word for word in its prompt')
+  expect(b).toContain('env -u HC_TERMINAL_ID -u HERDR_ENV python3 ~/.claude/hooks/snj/snj-push-gate.py --check')
+  expect(b).toContain('Any other result (a no, an error, no gate, an unknown repo) means ask')
+  expect(b).toContain('never ask for them again in this run')
+  expect(b).toContain('An approval from an earlier run or session does not count')
+  expect(b).toContain('commit+push+pr <branch> --session')
+  expect(b).toContain('Never run that script yourself')
+  expect(b).toContain("my own PR skill, else the repo's PR template")
+  expect(b).toContain('The delivery shape is yours to decide')
+  expect(b).not.toContain('repo, branch, environments')
+})
+
+test('herdr tab developers get the hook rule in task.md', async ($, on) => {
+  const w = world(on, { HERDR_ENV: '1', HERDR_SESSION: 'grille' })
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  expect(w.submitted[0]).toContain('herdr tab create')
+  expect(w.submitted[0]).toContain('never commit, and the hook rule below word for word')
+  expect(w.submitted[0]).toContain(HOOK_RULE)
+})
+
+test('Herdr app developers get the hook rule in task.md', async ($, on) => {
+  const w = office(on, [])
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  expect(w.submitted[0]).toContain('hc run --bg')
+  expect(w.submitted[0]).toContain('never commit, and the hook rule below word for word')
+  expect(w.submitted[0]).toContain(HOOK_RULE)
+})
+
+test('the guard follows the push gate: yes passes with no approval, a no, an error or no gate asks', async ($, on) => {
+  const w = world(on, { HOME: '/h' })
+  let exit: number | 'throws' = 0
+  on('process.run', () => {
+    if (exit === 'throws') throw new Error('no python3')
+    return { value: { exitCode: exit, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } } as never
+  })
+  on('tool.call', () => ({ result: 'ok' }) as never)
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  const deny = async () => ((await $.tool.call(commit)) as { deny?: string }).deny
+  expect(await deny()).toBeUndefined()
+  for (const no of [1, 2, 'throws'] as const) {
+    exit = no
+    expect(await deny()).toContain('End with FACTORY: ASK')
+  }
+})
+
+test('one yes lasts the run through its grant, stop ends it, and a new run without a grant asks again', async ($, on) => {
+  const w = world(on, { HOME: '/h', HC_TERMINAL_ID: 't30' }, await relayedFiles())
+  let exit = 1
+  on('process.run', () => ({ value: { exitCode: exit, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }) as never)
+  on('tool.call', () => ({ result: 'ok' }) as never)
+  const deny = async () => ((await $.tool.call(commit)) as { deny?: string }).deny
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+  expect(await deny()).toContain('need approval')
+  await $.prompt.submit(typed('commit, push and PR'))
+  expect(await deny()).toBeUndefined()
+
+  exit = 0
+  await $.prompt.submit(typed('how is it going?'))
+  expect(await deny()).toBeUndefined()
+
+  await $.prompt.submit(typed("don't push"))
+  expect(await deny()).toContain('said stop')
+  await $.prompt.submit(typed('how is it going?'))
+  expect(await deny()).toContain('said stop')
+  await $.prompt.submit(typed(relayedApproval))
+  expect(await deny()).toContain('said stop')
+  await $.prompt.submit(typed('ok, commit and push'))
+  expect(await deny()).toBeUndefined()
+
+  exit = 1
+  await $.command.run({ command: 'factory', args: 'add light mode' } as never)
+  await w.clock.advance(10)
+  expect(await deny()).toContain('need approval')
+})
+
+test('stops reads a refusal, not every mention of stop', () => {
+  for (const t of ['stop', 'ok, stop', "don't push", 'do not commit yet']) expect(stops(t)).toBe(true)
+  for (const t of ['commit and push', 'add a stop button', 'stop asking and commit it', 'carry on']) expect(stops(t)).toBe(false)
 })

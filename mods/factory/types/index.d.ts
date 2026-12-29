@@ -16,6 +16,7 @@ export type FactoryRun = {
   goal: string
   round: number
   lastPrompt: string
+  halted?: boolean
   agents?: OfficeAgent[]
   lead?: OfficeLead
   leadStatus?: OfficeStatus

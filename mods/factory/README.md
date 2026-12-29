@@ -62,7 +62,7 @@ flowchart TD
   K --> L[QA per criterion]
   L --> M{Lead checks the evidence}
   M -- gaps --> K
-  M -- all criteria met --> N[Commit gate: you approve]
+  M -- all criteria met --> N[Commit gate: you approve once, unless your push gate lets the repo through]
 ```
 
 ### How the lead guides the team
@@ -85,7 +85,7 @@ sequenceDiagram
   Product-->>Lead: decisions
   Lead->>Dev: plan tasks with acceptance criteria
   Dev-->>Lead: diffs and real test output
-  Lead->>You: FACTORY: ASK at the commit gate
+  Lead->>You: FACTORY: ASK at the commit gate, when it has to ask
 ```
 
 - Each reply from the lead ends with one control line: `CONTINUE`, `WAIT`, `ASK` or `DONE`. The hooks below act on it.
@@ -98,15 +98,25 @@ sequenceDiagram
 - Reply `ok`, `accept`, `defaults` or `yes` to take every recommended option, or e.g. `2b, 3: <your answer>` to change some; unanswered numbers take the recommendation. Answered questions are never asked again.
 - A follow-up `ASK` comes only when an answer opens a new question.
 - Status lines from other tabs (`bond finished its turn.`) and agent messages (`Hey <name>, ...`, `<name> here: ...`) are not answers: the lead ignores them while an `ASK` is open.
-- At the commit gate, the reply must say `commit` or `push`: the git guard does not take `ok` as approval.
+- At the commit gate, reply `commit, push and PR`: the git guard does not take `ok` as approval.
 
 ### Starting from a brief (`--brief`)
 
 `/factory --brief ai/factory/brief.md` makes the lead read the brief before anything else.
 
-- The grill step lists only what the brief leaves open (scope, acceptance criteria, repo, branch, environments, done, out of scope), all in one `ASK`.
+- The grill step lists only what the brief leaves open (scope, acceptance criteria, repo, environments, done, out of scope), all in one `ASK`.
 - A complete brief means no questions: the lead restates scope and acceptance criteria and goes straight to research, plan, dev and QA.
 - A relative path is read from the session's folder. An unreadable brief stops the command before anything starts.
+
+### Your hooks and the commit gate
+
+- A hook denial is final for the lead and every helper: they follow a fix the denial gives, otherwise stop that step and report the exact message. The rule goes into every helper's brief.
+- The lead checks each branch with `~/.claude/hooks/snj/snj-push-gate.py --check`. Exit 0 means starting factory was the go-ahead to commit, push and open the PR. A no, an error or no gate means it asks.
+- It asks once per run, for commit, push and PR together. The yes is kept as the push gate's own session grant (`snj-term approve ... --session`), one per branch. Without `snj-term` it is not remembered, and the guard goes by your latest message. A new run asks again.
+- Typing "stop" or "don't push" in the lead's tab ends the go-ahead, grants included, until you type a new one there.
+- If a hook conflicts with another instruction, the lead writes a script outside the repo and gives you the one command to run. It never runs it.
+- Branch names and PR shape (one, several, stacked) are factory's call, within the repo's rules, and are stated in the plan and report. The main agent that controls factory can overrule it.
+- PR title and body come from your own PR skill or the repo's template when there is one.
 
 ### Who answers the lead's questions
 
@@ -184,7 +194,7 @@ Registered in `hooks/register.ts`.
 | `turn.complete` | Reads the lead's last line: `FACTORY: CONTINUE` starts the next round, `WAIT` waits for background agents, `ASK` notifies you, `DONE` ends the run. Stops after 30 rounds. Updates the run file, including when a subagent finishes. With a report target, `ASK` is tagged human-only when the lead wrote `HUMAN ONLY:`. |
 | `prompt.submit` | Records your latest message for the git gate; relayed prompts (`[relay ...]`, `[monitor]`, `[subtab ...]`, or found in the relay log) clear it instead. Marks the lead working in the run file. |
 | `agent.spawn` | Updates the run file when a `factory:*` subagent starts. |
-| `tool.call` Bash | During a run, denies `git commit` and `git push` unless your latest message says commit or push without a negation ("don't", "do not", "never", "no", "without", "not yet" a few words before). In a developer session (`FACTORY_DEV=1`) always denies them. |
+| `tool.call` Bash | During a run, denies `git commit` and `git push` unless your latest message says commit or push without a negation ("don't", "do not", "never", "no", "without", "not yet" a few words before) or the push gate allows it. After you say stop or "don't push", denies them until you approve again. In a developer session (`FACTORY_DEV=1`) always denies them. |
 
 ## Skills
 
