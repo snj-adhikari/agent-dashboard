@@ -175,6 +175,25 @@ test('a factory developer session (FACTORY_DEV=1) can never commit or push', asy
   expect(((await $.tool.call({ tool: 'Bash', command: 'git status' } as never)) as { deny?: string }).deny).toBeUndefined()
 })
 
+test('the private commit script follows approval while the personal PR skill remains usable', async ($, on) => {
+  const w = world(on, {})
+  on('tool.call', () => ({ result: 'ok' }) as never)
+  await $.command.run({ command: 'factory', args: 'add dark mode' } as never)
+  await w.clock.advance(10)
+
+  expect(((await $.tool.call({ tool: 'Bash', command: 'snj-commit "feat: add x" src/a.ts' } as never)) as { deny?: string }).deny)
+    .toContain('need approval')
+
+  await $.prompt.submit({ text: 'commit and create PR', origin: { kind: 'composer' } } as never)
+
+  expect(((await $.tool.call({ tool: 'Bash', command: 'snj-commit "feat: add x" src/a.ts' } as never)) as { deny?: string }).deny)
+    .toBeUndefined()
+  expect(((await $.tool.call({ tool: 'Bash', command: 'snj-create-pr owner/repo feat/a' } as never)) as { deny?: string }).deny)
+    .toBeUndefined()
+  expect(((await $.tool.call({ tool: 'Bash', command: 'gh pr create --title "[TECH] test" --body-file pr.md' } as never)) as { deny?: string }).deny)
+    .toBeUndefined()
+})
+
 test('messages to the report target read "factory lead here:"', async ($, on) => {
   const w = world(on, {})
   const sent: string[] = []
@@ -417,7 +436,7 @@ test('subagent developers get the hook rule, and the lead gets the commit gate r
   expect(b).toContain('never ask for them again in this run')
   expect(b).toContain('An approval from an earlier run or session does not count')
   expect(b).toContain('commit+push+pr <branch> --session')
-  expect(b).toContain('Never run that script yourself')
+  expect(b).toContain('never create a replacement script outside the repo to get around a denial')
   expect(b).toContain("my own PR skill, else the repo's PR template")
   expect(b).toContain('The delivery shape is yours to decide')
   expect(b).not.toContain('repo, branch, environments')

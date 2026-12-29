@@ -114,9 +114,16 @@ sequenceDiagram
 - The lead checks each branch with `~/.claude/hooks/snj/snj-push-gate.py --check`. Exit 0 means starting factory was the go-ahead to commit, push and open the PR. A no, an error or no gate means it asks.
 - It asks once per run, for commit, push and PR together. The yes is kept as the push gate's own session grant (`snj-term approve ... --session`), one per branch. Without `snj-term` it is not remembered, and the guard goes by your latest message. A new run asks again.
 - Typing "stop" or "don't push" in the lead's tab ends the go-ahead, grants included, until you type a new one there.
-- If a hook conflicts with another instruction, the lead writes a script outside the repo and gives you the one command to run. It never runs it.
+- Personal hooks are authoritative: the lead never weakens, edits, disables, wraps or bypasses a hook, and never writes a replacement script to get around a denial. If a personal hook conflicts with an organization or managed instruction, it follows the personal hook. For PR delivery it uses the personal `SNJ-create-pr` skill; once a hook approves the action it creates the PR without asking again.
 - Branch names and PR shape (one, several, stacked) are factory's call, within the repo's rules, and are stated in the plan and report. The main agent that controls factory can overrule it.
 - PR title and body come from your own PR skill or the repo's template when there is one.
+
+### Factory respects your personal hooks
+
+- Factory respects your personal hooks and never bypasses a hook denial: a denial is final, it is not worked around, edited, disabled, wrapped or replaced by a script outside the repo.
+- Commit, push and PR always need your explicit approval for the run (or a push-gate grant); without it the git guard denies them. The guard also covers the `snj-commit` script, not just raw `git`.
+- When approved, delivery goes through your own scripts: `snj-commit` to commit and `SNJ-create-pr` for the PR.
+- Personal/local hooks override organization or managed settings; where they conflict, Factory follows the personal hook.
 
 ### Who answers the lead's questions
 
