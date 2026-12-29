@@ -341,8 +341,7 @@ export const register: Register = (on) => {
     if (lang.deny) return { deny: lang.deny }
     const child = env.MORE_LIKE_YOU_CHILD === '1'
     if (audience) {
-      const slack = (audience === 'slack-dm' || audience === 'slack-channel') && !child
-      const send = slack ? async (ev: any) => next(await typoEvent($, ev, folder).catch(() => ev)) : next
+      const send = audience === 'slack-dm' && !child ? async (ev: any) => next(await typoEvent($, ev, folder).catch(() => ev)) : next
       return gate($, s, e, send, audience, folder, child, lang.note)
     }
     const r = await next(e)

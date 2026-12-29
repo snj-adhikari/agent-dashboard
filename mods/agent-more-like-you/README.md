@@ -155,10 +155,10 @@ Everything stays in the local folder. Captured prompts pass through redaction fi
 
 ## Typos
 
-Slack drafts carry your own typos so they read like you typed them.
+Drafts for a 1:1 Slack DM carry your own typos so they read like you typed them. Channels and group DMs never do.
 
 - Learn: the `session.start` local learn reads your typed prompts (user-typed text only, never pasted or agent text), compares each word against a known-word list (common English plus your own frequent words) and the corrected form you use elsewhere, and records to `typos.json` (local only, never published): the overall typo rate, a per-word rate, the kinds (swapped letters, dropped letter, doubled letter, adjacent key, merged words) and your frequent misspellings. Counts accumulate across runs; a `full` relearn starts fresh.
-- Apply: deterministic (the same draft always gets the same typos), in the Slack draft hook path, at your measured rate (or the configured `rate`), for Slack DM and Slack channel only. Jira, Confluence and GitHub stay typo-free. It replays a known misspelling where it has one, otherwise generates one from your learnt kinds.
+- Apply: deterministic (the same draft always gets the same typos), in the Slack draft hook path, at your measured rate (or the configured `rate`), for 1:1 Slack DMs only. Public and private channels, group DMs, Jira, Confluence and GitHub stay typo-free, threads included. It replays a known misspelling where it has one, otherwise generates one from your learnt kinds.
 - Never touched: URLs, inline/fenced code, mentions, channel names, Title-case names, numbers, emoji shortcodes, and the first word.
 - Messages the mod sees from a headless child agent are never given typos.
 - Turn it off with `"typos": { "enabled": false }`; set a fixed `"rate"` to override the measured one.

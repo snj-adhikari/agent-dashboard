@@ -33,13 +33,14 @@ interface World {
   files: Map<string, string>
   runs: string[][]
   fetched: string[]
+  sent: string[]
 }
 
 const settings = (vaultPath: string) => ({ ok: true, status: 200, headers: {}, text: JSON.stringify({ ok: true, settings: { vaultPath } }) })
 const down = { ok: false, status: 503, headers: {}, text: '' }
 
 function world(on: On, files: Record<string, string>, env: Record<string, string> = {}, fetched: () => unknown = () => ({ value: down })) {
-  const w: World = { files: new Map(Object.entries(files)), runs: [], fetched: [] }
+  const w: World = { files: new Map(Object.entries(files)), runs: [], fetched: [], sent: [] }
   mock.env(on, { HOME: H, ...env })
   const clock = mock.clock(on, { now: NOW })
   bottom.result = 'ok'
@@ -60,7 +61,7 @@ function world(on: On, files: Record<string, string>, env: Record<string, string
   on('http.fetch', (_$, e) => (w.fetched.push(e.url), fetched()) as never)
   on('process.run', (_$, e) => (w.runs.push([...e.argv]), { value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
   on('prompt.submit', (_$, e) => ({ text: e.text, context: e.context }))
-  on('tool.call', () => ({ result: bottom.result }) as never)
+  on('tool.call', (_$, e) => (w.sent.push(String((e as { message?: unknown }).message ?? '')), { result: bottom.result }) as never)
   on('tool.register', () => ({ value: undefined }) as never)
   return { ...w, clock }
 }
@@ -79,6 +80,20 @@ test('slack DM is denied once with precedence and the DM section, then allowed',
   expect(first.deny).toContain('stop-slop')
   expect(first.deny).not.toContain('Short bullets')
   expect((await call($, 'mcp__slack__slack_send_message_draft', draft('D123'))).result).toBe('ok')
+})
+
+const TYPOS = {
+  [`${F}/typos.json`]: JSON.stringify({
+    profile: { rate: 1, kinds: { swap: 0, drop: 1, double: 0, adjacent: 0, merge: 0 }, perWord: {}, misspellings: { develop: [{ typo: 'devlop', kind: 'drop', count: 9 }] } },
+  }),
+}
+
+test('typos go to a 1:1 DM only, never a channel, private channel or group DM', async ($, on) => {
+  const w = world(on, TYPOS)
+  const text = 'Merged into develop'
+  for (const id of ['D1', 'U1', 'C1', 'G1']) await call($, 'mcp__slack__slack_send_message_draft', draft(id, text))
+  await call($, 'mcp__slack__slack_send_message', { ...draft('C1', text), thread_ts: '1.2' })
+  expect(w.sent).toEqual(['Merged into devlop', 'Merged into devlop', text, text, text])
 })
 
 test('slack_send_message is gated the same way', async ($, on) => {
